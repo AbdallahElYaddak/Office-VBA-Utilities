@@ -11,6 +11,10 @@ Exit code 0 when everything passes, 1 when anything fails. Warnings are
 printed and leave the exit code alone.
 
 Author : Abdallah Ali
+Version: 1.13 - 27-01-01
+    * A Declare of GetWindowLongPtrA/W or SetWindowLongPtrA/W outside
+      #If Win64 fails the file: 32-bit user32 has no such functions
+      (measured 27-01-01). Skipped when Platforms: says "x64 only".
 Version: 1.12 - 26-12-30
     * The TAB warning says what VBA does with a TAB inside a string
       literal: it becomes spaces. The text said VBA keeps it, which was
@@ -648,6 +652,72 @@ def busy_waits(lines, path):
     return warnings
 
 
+# 32-bit user32 exports none of these four (1.13). GetWindowLongPtr and
+# SetWindowLongPtr are macros for GetWindowLong and SetWindowLong there.
+ONLY_64BIT = re.compile(r"^[GS]etWindowLongPtr[AW]$", re.I)
+USER32_DECLARE = re.compile(
+    r'^\s*(?:(?:Public|Private)\s+)?Declare\s+(?:PtrSafe\s+)?(?:Sub|Function)\s+(\w+)'
+    r'\s+Lib\s+"user32(?:\.dll)?"(?:\s+Alias\s+"([^"]*)")?', re.I)
+X64_ONLY = re.compile(r"^\s*'\s*Platforms:.*\bx64 only\b", re.I)
+CODE_WITH_STRINGS = re.compile(r"""(?:[^"']|"[^"]*")*""")
+IS_WIN64 = re.compile(r"^win64(?:\s*=\s*(?:true|1))?$")
+NOT_WIN64 = re.compile(r"^(?:not\s+win64|win64\s*=\s*(?:false|0))$")
+
+
+def missing_in_32bit(lines):
+    """A Declare of Get/SetWindowLongPtrA/W that 32-bit Office can reach (1.13).
+
+    32-bit user32 has no such functions, so the call fails there, while the
+    Declare itself looks ready for 32-bit. A branch is 64-bit only when its
+    condition is Win64, or Win64 And something, or when it follows an
+    "#If Not Win64". Any other condition is taken as reachable, Win64 Or
+    something included. A module whose Platforms: line says "x64 only" is
+    skipped.
+    """
+    if any(X64_ONLY.match(line) for line in lines):
+        return []
+    problems, buf, start = [], "", None
+    stack = []              # per open #If: [this branch is 64-bit only, a "not Win64" branch went before]
+
+    def read(cond):
+        terms = [t.strip().strip("()").strip() for t in re.split(r"\band\b", cond)]
+        return [any(IS_WIN64.match(t) for t in terms), bool(NOT_WIN64.match(cond.strip("() ")))]
+
+    for i, line in enumerate(lines, start=1):
+        if start is None:
+            start = i
+        code = CODE_WITH_STRINGS.match(line).group(0).rstrip()
+        if code.endswith(" _"):
+            buf += code[:-2] + " "
+            continue
+        here, code = start, buf + code
+        buf, start = "", None
+        directive = re.match(r"^\s*#\s*(if|elseif|else|end\s*if)\b(.*)$", code, re.I)
+        if directive:
+            word = re.sub(r"\s+", "", directive.group(1).lower())
+            cond = re.sub(r"\bthen\s*$", "", directive.group(2).strip().lower()).strip()
+            if word == "if":
+                stack.append(read(cond))
+            elif word == "endif":
+                if stack:
+                    stack.pop()
+            elif stack:
+                after_not = stack[-1][1]
+                only, is_not = read(cond) if word == "elseif" else (False, False)
+                stack[-1] = [only or after_not, is_not or after_not]
+            continue
+        m = USER32_DECLARE.match(code)
+        if not m:
+            continue
+        entry = m.group(2) or m.group(1)
+        if ONLY_64BIT.match(entry) and not any(s[0] for s in stack):
+            problems.append(
+                "line %d declares %s, which 32-bit Windows does not have - put it "
+                "under #If Win64 and use %s in the #Else, or say \"x64 only\" on the "
+                "Platforms: line" % (here, entry, re.sub("ptr", "", entry, flags=re.I)))
+    return problems
+
+
 def has_frx(path):
     """True when the form's .frx sits beside it, so it will be imported whole."""
     return os.path.exists(os.path.splitext(path)[0] + ".frx")
@@ -754,6 +824,9 @@ def check(path):
 
     # --- a name that is a reserved word (1.11) ----------------------------
     problems += reserved_names(lines)
+
+    # --- a function that 32-bit Windows lacks (1.13) ----------------------
+    problems += missing_in_32bit(lines)
 
     # --- a DoEvents loop with no pause (1.10) -----------------------------
     warnings += busy_waits(lines, path)

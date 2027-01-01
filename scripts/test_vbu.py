@@ -8,9 +8,13 @@ cp1252 does not define - 0x81 is a Shift-JIS lead byte and a cp1256 letter.
 These tests check such bytes reach Modules\\ and _conflicts\\ unchanged.
 
 Author : Abdallah Ali
-Version: 1.37
+Version: 1.38
 
 Change Log:
+  v1.38 - 27-01-01
+      * Lint32BitNames (vba_lint 1.13): a Declare of Get/SetWindowLongPtrA/W
+        fails where 32-bit Office can reach it; a Win64 branch, the Else of
+        Not Win64, an x64-only module, a comment and another library pass.
   v1.37 - 26-12-30
       * ReadmeCheck (vbu 1.52): readme --check passes on a README readme
         wrote, whatever its line endings; fails on a stale version, a changed
@@ -1133,6 +1137,82 @@ class LintReservedNames(unittest.TestCase):
             _, problems, _ = vba_lint.check(path)
             self.assertEqual(len(problems), 1)
             self.assertIn("Put", problems[0])
+        finally:
+            shutil.rmtree(d)
+
+
+class Lint32BitNames(unittest.TestCase):
+    """vba_lint 1.13: a Declare of Get/SetWindowLongPtrA/W that 32-bit Office
+    can reach fails; 32-bit user32 has no such functions."""
+
+    DECL = ('Private Declare PtrSafe Function GetWL Lib "user32" Alias "%s" '
+            '(ByVal h As LongPtr, ByVal n As Long) As LongPtr')
+
+    def found(self, *lines):
+        return [int(p.split()[1]) for p in vba_lint.missing_in_32bit(list(lines))]
+
+    def test_each_of_the_four_names_fails(self):
+        for name in ("GetWindowLongPtrA", "GetWindowLongPtrW", "SetWindowLongPtrA", "SetWindowLongPtrW"):
+            self.assertEqual(self.found(self.DECL % name), [1], name)
+
+    def test_names_32bit_has_pass(self):
+        for name in ("GetWindowLongA", "SetWindowLongW", "GetWindowRect"):
+            self.assertEqual(self.found(self.DECL % name), [], name)
+
+    def test_name_without_alias_fails(self):
+        self.assertEqual(self.found(
+            'Public Declare PtrSafe Function GetWindowLongPtrW Lib "user32.dll" (ByVal h As LongPtr) As LongPtr'), [1])
+
+    def test_continued_declare_fails_on_its_first_line(self):
+        # UserFormStyler 1.20's shape
+        self.assertEqual(self.found(
+            "#If VBA7 Then", '    Private Declare PtrSafe Function GetWL Lib "user32" _',
+            '        Alias "GetWindowLongPtrA" ( _', "        ByVal h As LongPtr) As LongPtr", "#End If"), [2])
+
+    def test_win64_branch_passes_and_its_else_fails(self):
+        d = self.DECL % "SetWindowLongPtrA"
+        self.assertEqual(self.found("#If VBA7 Then", "#If Win64 Then ' 64-bit", d, "#Else", d, "#End If", d,
+                                    "#End If"), [5, 7])
+
+    def test_a_branch_inside_win64_passes_and_end_if_closes_it(self):
+        d = self.DECL % "SetWindowLongPtrA"
+        self.assertEqual(self.found("#If Win64 Then", "#If VBA7 Then", d, "#End If", d, "#End If", d), [7])
+
+    def test_win64_conditions(self):
+        d = self.DECL % "SetWindowLongPtrA"
+        for cond, want in (("Win64 = True", []), ("VBA7 And Win64", []), ("(Win64) And VBA7", []),
+                           ("Win64 Or VBA7", [2]), ("Not Win64", [2]), ("Mac", [2]), ("VBA7", [2])):
+            self.assertEqual(self.found("#If %s Then" % cond, d, "#End If"), want, cond)
+
+    def test_else_of_not_win64_passes(self):
+        d = self.DECL % "SetWindowLongPtrA"
+        for cond in ("Not Win64", "Win64 = False"):
+            self.assertEqual(self.found("#If %s Then" % cond, "#Else", d, "#End If"), [], cond)
+            self.assertEqual(self.found("#If %s Then" % cond, "#ElseIf VBA7 Then", d, "#End If"), [], cond)
+
+    def test_elseif_win64_passes(self):
+        self.assertEqual(self.found("#If Mac Then", "#ElseIf Win64 Then", self.DECL % "SetWindowLongPtrA",
+                                    "#End If"), [])
+
+    def test_x64_only_module_is_skipped(self):
+        d = self.DECL % "SetWindowLongPtrA"
+        self.assertEqual(self.found("' Platforms: Windows (x64 only; WebView2)", d), [])
+        self.assertEqual(self.found("' Platforms: Windows", "' tested on x64 only", d), [3])
+
+    def test_comment_and_other_library_pass(self):
+        d = self.DECL % "SetWindowLongPtrA"
+        self.assertEqual(self.found("' " + d, d.replace("user32", "other")), [])
+
+    def test_check_fails_the_file(self):
+        d = tempfile.mkdtemp()
+        try:
+            path = os.path.join(d, "M.bas")
+            with io.open(path, "wb") as f:
+                f.write(crlf(('Attribute VB_Name = "M"\nOption Explicit\n%s\n'
+                              % (self.DECL % "GetWindowLongPtrA")).encode("ascii")))
+            _, problems, _ = vba_lint.check(path)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("GetWindowLongA", problems[0])
         finally:
             shutil.rmtree(d)
 
