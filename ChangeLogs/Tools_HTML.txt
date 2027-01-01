@@ -1,0 +1,39 @@
+Tools_HTML - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 26-11-14
+    * Renamed from HTMLFormatter and promoted from Pending/ into the
+      library; house header, Library and Platforms lines added.
+      manifest.json: alias HTMLFormatter, removed names recorded.
+    * ReadableHTML takes HTML ByVal. CleanOf took it ByRef, so the
+      caller's variable came back without the spaces between tags and
+      with inline tags turned into "|b|" / "|i" + Chr(166) placeholders.
+    * Input starting with a closing tag ("</p>tail") raised error 5
+      (Mid(a, 0, 1)); a "<" with no ">" after it raised error 5 too.
+      Both now lay out what they can.
+    * Tags with attributes are matched by their name: an inline
+      <a href=..> or <i class=..> was followed by a line break, and
+      <h2 class=..> pushed its content to the next line. Inline tags are
+      now hidden whole (brackets swapped for Chr(1) / Chr(2), new
+      HideInlineTags / ShowInlineTags), which also cures the stale
+      length after such a tag: the old loop stopped early and left the
+      rest unformatted ("link</a>.</p>" stayed on one line, a closing
+      </ul> was indented one level too deep). Text holding "|b|" is no
+      longer turned into a tag.
+    * IsInArray, Filler, CleanOf Private; treatInlineTags replaced;
+      Sub test removed. Filler was Public and clashed with
+      Tools_Strings.Filler: with both in a project, a bare Filler call
+      does not compile ("Ambiguous name detected: Filler").
+    * Variables declared with As clauses, ProperCase names, Option
+      Explicit (the original had none).
+    Tested under the Excel harness: 10 probe cases, original against 2.0 - the caller's
+    variable unchanged, cases 3, 5 and 10 fixed, cases 4, 6, 7, 8 and 9 give the same
+    output as before. Compile: the original beside a Public Filler fails with "Ambiguous
+    name detected: Filler"; 2.0 in the same project compiles. Not run on a Mac.
+
+v1.0 - Original version (HTMLFormatter; set aside in
+    Pending/ 26-09-27)

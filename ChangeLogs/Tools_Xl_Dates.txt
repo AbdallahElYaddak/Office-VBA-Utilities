@@ -1,0 +1,19 @@
+Tools_Xl_Dates - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 26-11-17
+    * Deprecated and emptied: everything moved into Tools_DateTime 2.0 - GetDateFormat
+      (as UserForm_Calendar's, with a Mac branch), GetDateValue, getTime (now GetTime),
+      TimeFormat, FormatPeriod, fixed and host-neutral; the commented-out
+      Year1StWeekStart / LastWeekNum rewritten as WeekOneStart, WeeksInYear and
+      WeekNumber. Never in Modules/ before: it was reviewed in Pending/ and merged on
+      his choice (26-11-17). Kept so that files carrying DatesModule update
+      (manifest.json: aliases, renamed; Tools_DateTime supersedes it).
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was DatesModule); house
+      documentation added

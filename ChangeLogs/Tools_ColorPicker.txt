@@ -1,0 +1,46 @@
+Tools_ColorPicker - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.1 - 27-01-01
+    * Rewritten from Microsoft's documentation of ChooseColorW; no code
+      from the earlier versions' sources is left. PickColor's
+      parameter, results and dialog are unchanged.
+
+v2.0 - 26-11-23
+    * Promoted from Pending (closer look, row 8).
+    * PickColor returns a Long (was a LongLong in 64-bit Office, where
+      rgbResult was declared LongPtr: a ByRef As Long parameter took it
+      as a type mismatch). OriginalColor is ByVal As Long (was an untyped
+      Variant); the return is declared As Variant (Empty on Cancel).
+    * CHOOSECOLOR declared with its real field types (DWORD and COLORREF
+      as Long, handles and pointers LongPtr, lpTemplateName a pointer,
+      not a String) and sized with LenB. 1.1 declared every field
+      LongPtr, which happened to give the 64-bit layout; with real
+      types Len leaves out the padding (60 instead of 72) and the call
+      fails with CDERR_STRUCTSIZE. The 32-bit branch now declares
+      ChooseColorW, the name PickColor calls (1.1 declared MyChooseColor).
+      The API's BOOL is a Long tested <> 0 (was As Boolean = 1).
+    * The dialog is owned by the active window (GetActiveWindow), so it
+      opens over the Office window and is modal to it (1.1 passed no
+      owner). Not seen with a visible Office yet.
+    * The 16 custom colors are kept in a module array between calls and
+      start white (1.1 used a local array: black, reset every call).
+    * A dialog that fails to open (CommDlgExtendedError not 0) is logged
+      through LogIt (Tools_Log, or NO_TOOLS_LOG = 1); Cancel is not.
+    * Removed Option Base 0 and the stale "8421376" default comment.
+    Measured under the harnesses, 26-11-23: 1.1 sized 72 (Len = LenB) and worked,
+    returning a LongLong; a size of 64 was refused with error 1. 2.0 passes vba_lint and
+    Debug > Compile in Excel (with Tools_Log and with NO_TOOLS_LOG = 1) and Word; OK
+    (harness clicks OK) returns Long 3678732 for start 3678732; Cancel returns Empty in
+    Excel (both builds) and Word. Not tested: 32-bit Office, the logged failure, custom
+    colors kept, the owner window.
+
+v1.1 - 26-10-21
+    * Author line: Adam Bukovinszki and Dietrich Baumgarten (Stack Overflow, CC BY-SA 4.0)
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was modColorSelector); house documentation added

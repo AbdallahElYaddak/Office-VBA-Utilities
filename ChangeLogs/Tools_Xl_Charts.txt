@@ -1,0 +1,31 @@
+Tools_Xl_Charts - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 26-11-22
+    * Renamed from AAAAGraphs and promoted from Pending/ into the
+      library; house header, Library and Platforms lines added.
+      manifest.json: alias AAAAGraphs.
+    * SaveTemplate and ApplyChartStyle Public. Both were Private, with
+      Rubberduck '@EntryPoint annotations, so nothing outside the module
+      could call them and nothing inside it did.
+    * SaveTemplate names the file through Tools_FileFolder's
+      GetTempFilePath (4.2): %TEMP%\<FName> <yy-mm-dd hh-nn-ss>.crtx,
+      with " (2)", " (3)" when the name is taken. It took an index
+      (i As Long) appended to a yymmddhhmmss stamp, so two saves in the
+      same second with the same index overwrote each other. The index
+      parameter is replaced by an optional FName.
+    * Both log an error through LogIt (Tools_Log, or the Immediate
+      window with NO_TOOLS_LOG = 1) instead of raising it; SaveTemplate
+      then returns "". The chart parameter is Ch (was Chr, which hid
+      VBA's Chr function inside the procedures).
+    * Tested under the Excel harness, Excel 16.0 build 20326: Debug > Compile clean; a
+      red line chart's template applied to a clustered column chart makes it a red line
+      chart; a second save in the same second gets "(2)"; a missing template and a
+      Nothing chart raise nothing and are logged. Not run on a Mac.
+
+v1.0
+    * Original version, from Modules.xlsb (was AAAAGraphs)

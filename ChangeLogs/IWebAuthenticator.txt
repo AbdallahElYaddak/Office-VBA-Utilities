@@ -1,0 +1,21 @@
+IWebAuthenticator - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.1.9 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v4.1.8 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v4.1.7 - 26-09-24
+    * House documentation added: upstream '' header rewritten as this
+      banner and a comment block on every procedure, with the upstream
+      @param/@return/@example notes folded in. No code changed.
+
+v4.1.6 - Upstream VBA-Web IWebAuthenticator v4.1.6 (Tim Hall), vendored
+    * Matches upstream master apart from the header comment.

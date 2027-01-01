@@ -1,0 +1,109 @@
+Tools_Zip - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.5 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.4 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v2.2 - 26-10-10
+    * Z1: UnzipAFile no longer deletes <zip>_Temp.zip while the
+      asynchronous CopyHere may still be reading it. The extract
+      procedures list the paths they extract to, and the new
+      WaitForExtraction (helper ExtractedSize) waits until all of them
+      exist and their total size has settled, 30 s at most; on timeout
+      it logs a warning and the copy is still deleted. A copy that
+      cannot be deleted is logged instead of ignored.
+    * Z2: GenerateZipPath takes "Log" / "Att" as a type only when
+      ZipType is exactly that word, in any case. It compared the first
+      three characters, so a path such as Logs\x.zip or Attic.zip
+      became a temp-folder archive. "log" and "att" now count too.
+    * Z3: ZipHasItem falls back to comparing the names of the
+      archive's top-level items, case-insensitively (new ZipListsItem),
+      when ParseName raises, instead of answering "not there".
+    * Z4: WriteEmptyZipFile's error handler closes the file under
+      its own trap, so a failing Close no longer raises out of it.
+      StoreZipPath compares the temp folder through the new
+      SameFolder, which also matches an 8.3 short form of the path.
+    * Z5: the Sleep Declare switches on #If VBA7, not #If Win64.
+
+v2.1 - 26-10-08
+    * House documentation: banner (Library, Author, Platforms, Usage,
+      Module Variables, Dependencies as the code uses them) and a
+      block for every procedure. The stale Public Functions list and
+      the Dependencies entries for Windows components were replaced.
+    * Logging goes through a private LogIt (as in Tools_GoToLink);
+      Tools_Log is optional.
+      The LogError PROC_NAME, Err.Number, Err.Description calls
+      resolved to WebHelpers.LogError(Message, From, ErrNumber), with
+      the arguments in the wrong order; they are LogIt LOG_ERROR calls
+      with "Error <n>: <description>" now.
+    * WaitForZipOperation is a Function: True when the item count grew
+      as expected, False after TimeoutSec (default 30 s; Timer's
+      midnight wrap handled), with a warning logged. The count is read
+      under its own error trap, so an error can no longer spin forever.
+    * ZipFiles and ZipFolders are Functions returning how many files /
+      folders were actually added, and log each one that was not; call
+      statements still work. AddFileToZip and AddFolderToZip return
+      the WaitForZipOperation result.
+    * UnzipAFile deletes its <zip>_Temp.zip copy on the error path too.
+    * Archive name prefixes are generic: Log_ and Attachment_. Callers relying on the
+      old names must be checked.
+    * StoreZipPath sets LogZip / AttachZip only for a file in the temp
+      folder whose name starts with the prefix. It matched the prefix
+      anywhere in the path, so with Log_ a caller's
+      C:\Catalog_2026\pack.zip would have become LogZip and been
+      deleted by DeleteZip.
+    * Every extract procedure adds a missing trailing "\" to its
+      destination folder (new private EnsureTrailingSep).
+    * ExtractWithRename waits for the extracted file to exist and its
+      size to settle (new WaitForFileStable: 100 ms polls, 30 s
+      timeout) before renaming it; on timeout it logs a warning and
+      leaves the file unrenamed.
+    * ExtractIfNotExists takes the target name from the item's Path,
+      not its Name (which lacks the extension when Explorer hides
+      extensions), and passes the FolderItem itself to CopyHere
+      instead of CStr(File), which is only its Name.
+    * ExtractWithRename passes the FolderItem to CopyHere too; with
+      CStr(File) only its Name reached CopyHere and nothing was
+      extracted.
+    * AddFileToZip skips a file whose name the archive already holds
+      (new private ZipHasItem, a ParseName lookup): it logs a warning
+      and returns False instead of letting the Shell raise its "Copy
+      File" conflict dialog and time out. AddFolderToZip skips the
+      whole folder when any of its items' names is already there.
+    * ExtractWithRename takes the new name's base from the item's path,
+      not its display name, which lacks the extension when Explorer
+      hides known extensions (a.b.png became a.img).
+
+v2.0 - Nov 2025
+    * Added module documentation
+    * Added proper error handling throughout
+    * Split large functions into single-purpose helpers
+    * Added input validation
+    * Removed dead/commented code
+    * Added function-level documentation
+
+v1.0 - Original version

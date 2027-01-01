@@ -1,0 +1,46 @@
+ButtonsEvents - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.5 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.4 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.3 - 26-10-20
+    * ForwardKeys: btn_KeyPress and btn_KeyDown (Alt + letter or
+      digit) pass the key to Parent.ShortcutKey (frmMsgBox 2.5's
+      shortcut letters). Off by default.
+    * An error in an event handler is logged through LogIt (Tools_Log's
+      WriteLog; NO_TOOLS_LOG = 1 without it), not printed only under
+      DEBUG_MODE - which is gone (his rule of 26-10-20, vba-office skill:
+      "Logging: NO_TOOLS_LOG, never DEBUG_MODE"). A project that has
+      ButtonsEvents but not Tools_Log now has to set NO_TOOLS_LOG = 1.
+
+v2.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.1 - 26-09-24
+    * Banner rewritten in the house format (Module, Library, Author,
+      Module Variables, Dependencies naming frmMsgBox and the
+      FilterAction callback) and moved below Option Explicit; every
+      procedure's block rewritten with Usage, Tb_Change given one;
+      Tb's declaration comment corrected. No code changed.
+
+v2.0 - November 2025
+    * Added comprehensive module documentation
+    * Added error handling to event procedures
+    * Expanded single-line procedures to multi-line format
+    * Added Class_Initialize and Class_Terminate methods
+    * Added LogEventError helper procedure
+
+v1.0 - Original version

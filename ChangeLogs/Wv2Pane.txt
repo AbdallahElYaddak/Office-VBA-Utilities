@@ -1,0 +1,136 @@
+Wv2Pane - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.13 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.12 - 26-12-26
+    * NewerNavPending's description: False after a navigation the host
+      cancelled, which completes with 14 under its own id. No code
+      changed.
+
+v1.11 - 26-12-26
+    * Dependencies: added Tools_Wv2Thunks' Utf8BytesToString. No code
+      changed.
+
+v1.10 - 26-12-26
+    * Shortcut keys: new SetKeySink, ClearKeySink,
+      Ctrl_AddAcceleratorKeyPressed, Ctrl_RemoveAcceleratorKeyPressed
+      and the receiver Ctrl_OnAcceleratorKeyPressed. The sink's
+      OnPaneKeyDown can take a key before the page and Edge get it.
+    * New View_AddScriptToExecuteOnDocumentCreated.
+
+v1.9 - 26-12-22
+    * EvalSync and PollPause (every Wait function) sleep 1 ms on every
+      pass; they kept a CPU core busy.
+
+v1.8 - 26-12-11
+    * Every completed navigation is logged in one line (LogI): loaded
+      or failed with its WebErrorStatus, the time since it started and
+      the page shown. Until now only Debug.Print saw it, so a log
+      could not tell whether a page had loaded. about:blank (the
+      pane quietened at shutdown) is not logged.
+    * Class_Terminate ends with one LogI line: the pane released, how
+      many event handlers were removed and how long it took. The
+      step-by-step lines stay LogD (Tools_Wv2Log.Wv2LogLevel).
+
+v1.7 - 26-12-11
+    * NewWindowRequested first asks the navigation sink's
+      OnPaneNewWindowRequested(pane, uri), when it has one; True
+      handles the request (no window, no tab). frmWv2Browser 1.7's
+      ExternalLinks uses it. A sink without the method changes nothing.
+
+v1.6 - 26-12-07
+    * New NewerNavPending: True while a navigation that started after the
+      last completed one is still under way. NavigationStarting and
+      NavigationCompleted keep their NavigationId (m_startedNavId, m_navId;
+      args vtable 9 and 5) for it. False when either id could not be read.
+    * LastNavErrorStatus's description: a committed page replaced by a
+      navigation its script starts completes with 9 (CONNECTION_ABORTED),
+      not 14; use NewerNavPending to tell a replaced page from a failure.
+    Why: a new window on a web app opened at "/" failed 6 of 6 on 26-12-07 with
+    WebErrorStatus 9. A test traced every navigation: the app's "/" loads ~6 s, then its
+    script starts a new navigation; that one's NavigationStarting comes 0.25-0.29 s
+    before the old one's NavigationCompleted (status 9), and the new one succeeds ~3 s
+    later. Status 9 also marks real failures (a download, a 204 response) and Chromium's
+    retry of an error page, so the status alone cannot tell them apart; the pending
+    newer navigation can. In 11 of 11 replaced pages (the app 2, local 9) the newer
+    NavigationStarting came first, the order Microsoft documents ("Navigation events for
+    WebView2 apps"). 14 was not seen in that test.
+
+v1.5 - 26-12-06
+    * Favicon: new SetFaviconSink, ClearFaviconSink,
+      View15_AddFaviconChanged, View15_RemoveFaviconChanged,
+      View15_GetFavicon, View15_FaviconUri, and the receivers
+      View15_OnFaviconChanged and OnFaviconCompleted (ICoreWebView2_15,
+      vtable 109-112). The sink gets the page's favicon as PNG bytes.
+
+v1.4 - 26-12-03
+    * Logging audit row 29: 52 failure lines (add/remove failed, could not acquire a handler,
+      Ensure* failed, error in Core before the re-raise, script failed or
+      timed out) go to Tools_Wv2Log.LogE and 18 warnings (pSender does
+      not match, pArgs is 0, not found, no spare tab) to LogW. Lines with
+      no "Wv2Pane.Procedure:" prefix got one.
+    Why: a review of the logging found the Wv2 stack's failure paths printed to the
+    Immediate window only, so a pane that failed to start or navigate left nothing in
+    the project's log. Tools_Wv2Log writes through Tools_Log's WriteLog. A line was
+    routed when its own text reports a failure (LogE) or a warning (LogW); traces, OK
+    lines and benign "(ignored)" notes stay Debug.Print.
+
+v1.3 - 26-11-25
+    * Dependencies list what the code uses, for check_vba.py's new
+      Dependencies check: Tools_Wv2Thunks: took out HandlerKind. Header
+      only; no code changed.
+    Why: made in one project when its CI began comparing each module's Dependencies with
+    its code; brought into VBA-Utilities on 26-12-03, which is the master for the Wv2
+    modules. The two optional sink lines moved inside the Dependencies list, and the VBE
+    re-cased two names (value -> Value, cbid -> cbId); neither changes the code.
+
+v1.2 - 26-11-23
+    * NetReadBody (NetDetailOn) also seeks the request body to the
+      start before reading it, so a body another reader left
+      part-read is captured whole; a stream that cannot seek is left
+      unread (outTrunc set). Two unused locals removed.
+    Why: tarboh's NetReadBody rewound the stream only after reading, and read from
+    wherever the stream stood. get_Content returns the same stream on every call, so
+    after another reader had taken 10 bytes the capture missed them (290 of 300, 39990
+    of 40000). With the Seek first it is whole. Measured 26-11-23 in Word 16.0.20326
+    under the harness, WebView2 runtime 157.0.4341.60, fetch POSTs to a local server.
+    The same test found tarboh's reason for the rewind after reading ("left at the end,
+    WebView2 sends an empty body") does not hold on that runtime: the server received
+    the whole body after a 10-byte read and after a read to the end, neither rewound.
+    Both Seeks stay as a precaution (other runtimes, form posts: not tested); the
+    comments now say so. The locals chunk and cbRead were left over from before the read
+    loop moved into NetReadStream.
+
+v1.1 - 26-11-10
+    * New SetNavSink and ClearNavSink: NavigationStarting asks the sink's
+      OnPaneNavigationStarting(pane, uri) and cancels the navigation when
+      it returns True (frmWv2Browser 1.3's app links).
+    Why: the engine registered NavigationStarting for every tab but only
+    printed the address; nothing could cancel a navigation. A separate
+    sink from the web-message one, because the tab bar and the nav bar
+    are web-message sinks without this method, and a late-bound call to
+    a missing method raises error 438. A sink that fails, or a
+    put_Cancel that fails, is logged and the navigation goes ahead.
+    First change to tarboh's engine since it was vendored, OK'd 26-11-10.
+
+v1.0 - 26-10-24
+    * Original code (tarboh, WebView2-For-Excel-VBA 7da8e24, class
+      Wv2Pane), vendored and documented in English; the
+      Japanese comments dropped and the Japanese text in code
+      translated.
+    * Init is a Function: False when it could not start. Its
+      failures are logged (LogIt, Tools_Log) instead of shown in a
+      MsgBox.
+    * OnExecuteScriptCompleted raises the new ExecuteScriptCompleted
+      event instead of calling UserForm1.OnExecuteScriptResult.
+    * New LastNavSucceeded and LastNavErrorStatus: the last
+      navigation's result, kept by View_OnNavigationCompleted.
+    * Uses Tools_Wv2Thunks' Public names as renamed there (Wv2 prefix;
+      see its Change Log).

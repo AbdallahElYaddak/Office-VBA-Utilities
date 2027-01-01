@@ -1,0 +1,165 @@
+frmInputBox - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v5.1 - 26-12-28
+    * An empty required field is pale red with a red border instead of
+      having a red "*" (CtrlEvents 4.0); two or more in a row share a
+      frame titled "REQUIRED", and DisplayMany leaves room for its title.
+
+v5.0 - 26-12-18
+    * The added fields' keys and eye clicks come through mFieldEvents' events (Private
+      WithEvents; mFieldEvents_CtrlKeyDown, _CtrlMouseDown, _CtrlMouseUp). The Public
+      hooks CtrlKeyDown, CtrlMouseDown and CtrlMouseUp are gone. Needs CtrlEvents 3.0.
+      Measured (Excel 16): DisplayMany with three fields; a posted mouse-down on imgPWD2
+      showed field 2's text, mouse-up masked it again, and Enter on the last field
+      confirmed with u|p|c. Control run 020753-main-control, the three handlers renamed:
+      the eye did nothing and Enter on the last field did not confirm. (Enter on field 2
+      moved the focus either way: MSForms' own tab order.)
+
+v4.5 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v4.4 - 26-10-24
+    * DisplayMany(..., URL, ShowCancelAll): with a URL and a masked
+      field, Reset PWD shows (greyed out while field 1 is empty);
+      Cancel-all only with ShowCancelAll:=True.
+    * New Public FieldValue(Index) and FieldCount: what is typed, for
+      the hooks.
+    Why: one project's dashboard sign-in (its own frmInputBox2: user name and password
+    in one prompt) is moving onto this form. That prompt has a Reset PWD button which
+    sends the reset for the user name typed in the box, so DisplayMany needed the button
+    and the hook needed a way to read the box: InputBoxResetPassword is handed the form,
+    and FieldValue(1) gives it field 1 as typed (the pre-filled name may have been
+    corrected). FieldCount > 1 tells a hook it is on a DisplayMany prompt. Cancel-all is
+    opt-in (ShowCancelAll), since "stop asking for every project" means nothing on a
+    sign-in (his decision, 26-10-24). Tested under the harness. FieldValue's error 9
+    stops inside the form under "Break in Class Module", like DisplayMany's error 5.
+
+v4.3 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v4.2 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v4.1 - 26-10-19
+    * Display(..., Required) and DisplayMany(..., RequiredFields): Ok
+      and Enter stay greyed out while a required field is empty.
+    * DisplayMany names field 1's label lbResponse (was lbField1).
+    Why: a caller that needs an answer had to test for "" itself after OK, and the
+    callers did not (an empty password went on to be validated, an empty file name to be
+    uploaded). Required fields use CtrlEvents, which frmInputBox already depends on:
+    MakeFieldRequired hands the box to mFieldEvents (UserForm set directly, not through
+    Set Parent, which would wrap every control), registers btnOk with AddOkButton and
+    calls MakeRequired "NotEmpty". Ok starts greyed out when the field starts empty;
+    btnOk_Click returns at once while Ok is greyed out, because Enter calls it directly.
+    Field 1's label is renamed because CtrlEvents finds a label by the box's base name
+    (tbResponse -> lbResponse) to put its red "*" beside it; with lbField1, field 1
+    alone got no "*". Display's own prompt label (lbMsg) gets none: its single field
+    needs no marker beside a greyed-out Ok.
+
+v4.0 - 26-10-19
+    * Display returns a Variant, Empty when the user cancels - Cancel, Escape, the close
+      button (now handled in UserForm_QueryClose), or a password reset that closes the
+      prompt. Its CanceledStr parameter is gone, so Prompt2 and URL each move up one
+      position. Why: a cancel string can always collide with something a user might
+      type, and Empty cannot. Callers holding the result in a String get "" on cancel,
+      so a test against "Canceled" stops firing silently - callers must move to a
+      Variant and IsEmpty. (No known caller passed CanceledStr; several tested for
+      "Canceled".)
+    * New DisplayMany(Prompt, FieldLabels, Title, FieldDefaults, PasswordFields, Prompt2) asks
+      for several values in one prompt and returns a 1-based String array, or Empty on cancel.
+      The number of fields is FieldLabels' length (a plain String is one field); the other arrays
+      are read by position and may be shorter, and one that is longer raises error 5 before the
+      form opens, naming the argument. The form is not unloaded before the raise: unloading it
+      lost the message, and the caller saw only "Invalid procedure call or argument". It reaches
+      the caller's handler under the VBE's default Error Trapping, "Break on Unhandled Errors";
+      under "Break in Class Module" VBA stops on the Err.Raise line in the form instead. Each
+      field has its label above it and, when masked, its own eye. Enter moves to the next field
+      and confirms on the last. The password caption and the Reset PWD / Cancel-all buttons do
+      not show in this mode.
+    * Display fits the prompt (lbMsg) to its text and puts the text box
+      right under it, or under the visible buttons when they reach lower;
+      lbPName goes under lbMsg, imgPWD and btnCancelAll move with the text
+      box. lbMsg was a fixed 60pt: a short prompt left a gap above the
+      text box (seen in the lab, 26-10-19) and a long one was cut off.
+    * The extra fields are added at run time with Controls.Add, not drawn in the
+      designer: one project writes this form's code into its existing form and keeps its
+      own controls, so designer-drawn fields would not reach it and code naming them
+      would not compile there. Their keys and the eyes' clicks come back through
+      CtrlEvent 2.7's CtrlKeyDown / CtrlMouseDown / CtrlMouseUp hooks, which this form
+      defines; tbResponse and imgPWD keep their own event procedures, and the hooks
+      ignore them, so Display behaves as before.
+
+v3.1 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+    * The hooks are given the form: InputBoxResetPassword(ByVal Box As
+      frmInputBox, ByVal URL As String) and InputBoxCancelAll(ByVal Box
+      As frmInputBox). Typed as the project's own form, an add-in's hooks
+      turn away other files' prompts (type mismatch).
+
+v3.0 - 26-10-11
+    * Into VBA-Utilities. One project's password reset and "stop asking" moved out to
+      hooks the project supplies, InputBoxResetPassword and InputBoxCancelAll, called
+      through Application.Run. Their buttons show only for a password prompt that passes
+      URL - no longer for every password prompt (the template password prompt showed a
+      dashboard-password reset).
+    * LogError calls go through a private LogIt, so Tools_Log is
+      optional. The INPUT_* constants are private to the form; the
+      default Title is the application's name (it was "Microsoft
+      Word"), which is the same in Word.
+    * btnCancelAll is in the form's .frx now, so it is used directly
+      rather than looked up by name.
+    * Password prompt text: "Please insert your password for:" (was
+      "Please insert the your password for:").
+    * House banner.
+
+v2.3 - 26-10-10
+    * UserForm_MsgBox's NewMsgBoxStyle names end in Icon (SuccessIcon,
+      CriticalIcon, NoIcon, ...; were Success, Critical, None, ...)
+    * Platforms line added
+
+v2.2 - Sep 2026
+    * The form sizes itself to its contents before it is shown.
+      Two things did not fit inside a fixed 103.5pt client area:
+      btnCancelAll, which sits below the text box, and lbMsg after
+      a long Prompt2 pushes it down - that one has always been
+      able to run off the bottom. Both are covered by measuring
+      rather than by choosing a taller number and hoping.
+
+v2.1 - Sep 2026
+    * btnCancelAll: stops the prompt for every remaining project
+      in this pass, for members who have no password to give.
+      The control has to be drawn by hand in the VBE - .frx files
+      are gitignored here, so a new control cannot travel from
+      the repo - and everything below works whether or not it has
+      been drawn yet. It is looked up by name, never declared.
+
+v2.0 - Nov 2025
+    * Added comprehensive documentation
+    * Added error handling to All procedures
+    * Moved constants to Global_Constants module
+    * Split Display function into single-purpose procedures
+    * Added proper type declarations for All parameters
+    * Improved keyboard handling with beep prevention
+    * Renamed private variables for clarity (mUserInput)
+
+v1.0 - Original version

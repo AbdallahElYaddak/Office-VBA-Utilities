@@ -1,0 +1,848 @@
+{
+  "modules": {
+    "CtrlEvent": {
+      "breaking": [
+        {
+          "note": "with DATEPICKER = 1, PickDate calls frmETRcalendar.Display(OldDate, DateFormat) instead of SetDate / Show / SelectedDate. The library's frmETRcalendar 3.0 has it (update it with CtrlEvent); a project's own calendar form needs a Display(OldDate, DateFormat) As String function. Closing the calendar now keeps the box's date (it cleared it).",
+          "proc": "PickDate",
+          "since": "3.0"
+        },
+        {
+          "note": "with DATEPICKER = 1, PickDate calls frmETRcalendar.Display(OldDate, DateFormat, ShowTime), passing the collection's CalendarShowTime (CtrlEvents 2.5). Take frmETRcalendar 3.1 and CtrlEvents 2.5 with it; a project's own frmETRcalendar needs a third Display parameter, ShowTime As Boolean, or the project does not compile.",
+          "proc": "PickDate",
+          "since": "4.0"
+        },
+        {
+          "note": "Property Set UserForm is gone (it only served the late-bound hooks, see CtrlEvents 3.0); CtrlEvents.Add no longer sets it. Delete the call.",
+          "proc": "UserForm",
+          "since": "5.0"
+        },
+        {
+          "note": "an invalid required control is marked with a pale red fill AND a red border, from the moment the form opens instead of after the first edit, and InvalidBackColor defaults to that pale red (it was vbRed). Code that reads or sets BackColor, BorderStyle, BorderColor or SpecialEffect of a required TextBox, ComboBox, ListBox or Frame does it before MakeRequired. Take CtrlEvents 4.0 with it.",
+          "proc": "MakeRequired",
+          "since": "6.0"
+        }
+      ]
+    },
+    "CtrlEvents": {
+      "breaking": [
+        {
+          "note": "the late-bound form hooks are no longer called: a form's Public Sub SpecialValidations, Browse, CBUpdated, CtrlKeyDown, CtrlMouseDown, CtrlMouseUp, and the project's CtrlEventOpenLink. A form that has one declares its collection Private WithEvents Evs As CtrlEvents (not As New: Set Evs = New CtrlEvents in UserForm_Initialize) and moves the hook's body into Evs_<Event>, trapping its own errors. The help icon's link now opens in UserFormStyler 1.16 (Evs_OpenLink, Tools_GoToLink); take it with this update and delete CtrlEventOpenLink.",
+          "proc": "Parent",
+          "since": "3.0"
+        },
+        {
+          "note": "the red \"*\" is gone: no req<Name> label, no \" *\" in a Frame's caption. Two or more required fields in a row get a frame titled \"REQUIRED\", which needs about 11 pt free above the first field and 4 pt around the fields: look at each form, and move its controls where the frame touches something. Code that moves or hides required fields after MakeRequired calls RefreshRequiredFrames. A required Frame counts as filled when any control in it is; a stricter form marks it in SpecialValidations (Evs(\"frWhen\").MarkAsValid False). Needs CtrlEvent 6.0.",
+          "proc": "MakeRequired",
+          "since": "4.0"
+        }
+      ],
+      "supersedes": {
+        "RequiredFieldsEvents": {}
+      }
+    },
+    "Dictionary": {
+      "breaking": [
+        {
+          "note": "takes keys only: a key that is not in the dictionary gives Empty, whatever its type. Before 2.0.0 a number that was not a key was read as a 1-based position (and on the Windows path a numeric string such as \"2\" too). Code that reads by position - d(i), d.Item(i), a loop For i = 1 To d.Count - must use d.ItemAt(i) instead, which raises error 9 out of range. The update cannot rewrite these calls: the name stays, only its meaning changes. Calls by key need nothing.",
+          "proc": "Item",
+          "since": "2.0.0"
+        },
+        {
+          "note": "takes keys only: a key that is not in the dictionary gives \"\". Before 2.0.0 a number that was not a key was read as a 1-based position. Code that reads a key by position - d.KeyName(i) - must use d.KeyAt(i) instead, which returns the key itself (a number stays a number; wrap it in CStr for text) and raises error 9 out of range.",
+          "proc": "KeyName",
+          "since": "2.0.0"
+        },
+        {
+          "note": "Mac path only (Mac, or UseScriptingDictionaryIfAvailable = False): a number that is not a key is no longer taken as a position. Exists gives False, Add adds the pair (it raised 457), Item Let / Set add a pair (they replaced the pair at that position), Remove raises 32811 (it removed the pair at that position), Key Let does nothing (it renamed that pair). Code that relied on any of these by position must use KeyAt to find the key first.",
+          "proc": "Exists",
+          "since": "2.0.0"
+        }
+      ]
+    },
+    "IHttpAuth": {
+      "aliases": [
+        "IPloneAuth"
+      ]
+    },
+    "Tools_Arrays": {
+      "breaking": [
+        {
+          "note": "returns Empty when no row is kept - it used to return the whole input (transposed for DimensionToFilter = 1). A caller that reads UBound of the result without checking raises error 13 there now: test IsEmpty first. A 0-based result also no longer ends in an empty record",
+          "proc": "Filter2DArray",
+          "since": "4.0"
+        },
+        {
+          "note": "returns Empty when no row is kept - it used to return the whole input (transposed for DimensionToFilter = 1). A caller that reads UBound of the result without checking raises error 13 there now: test IsEmpty first. A 0-based result also no longer ends in an empty record",
+          "proc": "Filter2DArr",
+          "since": "4.0"
+        },
+        {
+          "note": "with RemoveDuplicates the result is based at the input's LBound, not 1 - a caller that indexed the de-duplicated array from 1 must read LBound of the result (or pass a 1-based array in). Empty and Null now compare as 0 rather than as an empty string, so they sort with 0 instead of ahead of every negative number, and Empty, Null and 0 de-duplicate into one element",
+          "proc": "Sort1DArray",
+          "since": "5.0"
+        },
+        {
+          "note": "Empty and Null in a key column compare as 0 rather than as an empty string, so rows with a blank key sort with 0 instead of ahead of every negative value",
+          "proc": "Sort2DArray",
+          "since": "5.0"
+        },
+        {
+          "note": "Empty and Null in a key column compare as 0 rather than as an empty string, so rows with a blank key sort with 0 instead of ahead of every negative value",
+          "proc": "Sort2DArrayMulti",
+          "since": "5.0"
+        }
+      ]
+    },
+    "Tools_Boost": {
+      "breaking": [
+        {
+          "note": "moved to Tools_Log 2.15 as LogLap, with EnableDebugMode / DisableDebugMode as EnableLogTimers / DisableLogTimers: the project needs Tools_Log (none with NO_TOOLS_LOG). Lines go through WriteLog as INFO entries (file and/or Immediate window, per SetLogDestination), no longer Debug.Print; EnableLogTimers prints no \"Debug mode enabled\" line",
+          "proc": "PrintTimer",
+          "since": "2.0"
+        }
+      ],
+      "renamed": {
+        "DisableDebugMode": "Tools_Log.DisableLogTimers",
+        "EnableDebugMode": "Tools_Log.EnableLogTimers",
+        "PrintTimer": "Tools_Log.LogLap"
+      },
+      "supersedes": {
+        "Tools_Wd_Boost": {
+          "procs": {
+            "WrdBoost": "Boost",
+            "WrdDisableDebugMode": "DisableDebugMode",
+            "WrdEnableDebugMode": "EnableDebugMode",
+            "WrdEndAll": "EndAll",
+            "WrdPrintTimer": "PrintTimer"
+          }
+        },
+        "Tools_Xl_Boost": {}
+      }
+    },
+    "Tools_ColorPicker": {
+      "aliases": [
+        "modColorSelector"
+      ]
+    },
+    "Tools_DateTime": {
+      "breaking": [
+        {
+          "note": "Tools_DateTime now logs through Tools_Log (LogIt): a project without Tools_Log must set NO_TOOLS_LOG = 1, or an update adds Tools_Log",
+          "proc": "ParseDate",
+          "since": "1.3"
+        },
+        {
+          "note": "was DatesModule's: the day/month/year order now comes from the Windows short date (GetDateFormat), not Excel's settings; any separator is read and a time after a space is ignored; text it cannot read raises error 5 (was 9 or 13), and a date that does not exist (31/02) raises 5 instead of rolling over to 3 March. Callers that trapped 9 or 13 trap 5",
+          "proc": "GetDateValue",
+          "since": "2.0"
+        },
+        {
+          "note": "was DatesModule's getTime: 12 AM is now 0 and 12 PM 12 (were 12 and 24); lower-case am/pm is read; s is ByVal, so the caller's text is no longer stripped of AM/PM and spaces; text it cannot read, an hour over 23 or a 12-hour time outside 1-12 raise error 5 (some passed as 25 or 25.5). Check callers that relied on any of these",
+          "proc": "GetTime",
+          "since": "2.0"
+        },
+        {
+          "note": "was DatesModule's: 12:15 AM stays 12:15 AM (was 12:15 PM), hour 0 is 12 AM (was 0:xx AM), minutes carry (1.9999 h is 2:00 AM, was 1:60 AM); text GetTime cannot read raises error 5",
+          "proc": "TimeFormat",
+          "since": "2.0"
+        },
+        {
+          "note": "signature now FormatPeriod(Start, Optional Finish, RoundTo, Lang, SmallestUnit): RoundTo moved from second to third and Lang from third to fourth, and Seconds:= is Start:= - move positional RoundTo/Lang one place right (FormatPeriod(s, 2) raises error 5). Was DatesModule's: the unit is plural unless the whole clock part is one unit (01:30 minutes, 01:01:01 hours - were minute, hour); no leading ' and' or ', ' when there is no clock part; Norwegian joins with ' og '; seconds are rounded to whole seconds first (59.6 is 01 minute); a Lang other than 1 or 2 is English; RoundTo outside 0-4 and a Seconds that is not a number raise error 5 (were 9 and 13). Callers that compare or parse the text check it",
+          "proc": "FormatPeriod",
+          "since": "2.0"
+        }
+      ],
+      "supersedes": {
+        "Tools_Xl_Dates": {}
+      }
+    },
+    "Tools_Encryption": {
+      "removed": {
+        "DPAPI_FullTest": "a test Sub showing a MsgBox that nothing called, removed in v1.3 on 26-10-08"
+      }
+    },
+    "Tools_FileFolder": {
+      "breaking": [
+        {
+          "note": "GetApplicationPath (the Modules.xlsb 3.0 copy) is rewritten to GetProjectPath, which does the same job with Access added; for a host file never saved it returns %APPDATA%\\VBA-Utilities where GetApplicationPath returned \"\" - a caller that tested for \"\" must test for that folder instead",
+          "proc": "GetApplicationPath",
+          "since": "4.1"
+        }
+      ],
+      "removed": {
+        "MACAliasToPath": "Private since v4.0 (26-11-13), so it no longer clashes with another module's copy; it was Public and existed on Mac only - a Mac caller in another module keeps a Private copy",
+        "MACPathToAlias": "Private since v4.0 (26-11-13), so it no longer clashes with another module's copy; it was Public and existed on Mac only - a Mac caller in another module keeps a Private copy"
+      },
+      "renamed": {
+        "FileExists": "Tools_FileSystem.FileExists",
+        "GetApplicationPath": "GetProjectPath",
+        "GetFolder": "GetFolderContents"
+      }
+    },
+    "Tools_FileOpen": {
+      "aliases": [
+        "OpenerModule",
+        "Opener_mod"
+      ],
+      "breaking": [
+        {
+          "note": "reads the file as UTF-8 (code page 65001; was 1252): an ANSI file with accented characters comes out garbled - pass CodePage:=1252; returns Object, and errors are logged and return Nothing instead of raising",
+          "proc": "CSVOpener",
+          "since": "2.0"
+        },
+        {
+          "note": "returns Object (was Workbook); a file that is not a workbook opens through Tools_GoToLink.GoToLocation, which shows a message box when nothing opens it (was Shell.Application, silent); errors are logged and return Nothing",
+          "proc": "Opener",
+          "since": "2.0"
+        },
+        {
+          "note": "returns Object (was Workbook); App As Object (was Application)",
+          "proc": "AskForAFile",
+          "since": "2.0"
+        },
+        {
+          "note": "returns Object (was Workbook); errors other than 1004 are logged and return Nothing; the picker starts in the file's folder and accepts the same name with any extension",
+          "proc": "OpenAndAsk",
+          "since": "2.0"
+        },
+        {
+          "note": "the picker accepts the same name with any extension, so a Word document can be picked (it accepted only .xls/.xls?); without WD and ViewMode it uses the host when that is Word, else logs and returns Nothing",
+          "proc": "WdOpenAndAsk",
+          "since": "2.0"
+        }
+      ],
+      "removed": {
+        "GetFolder": "a folder picker, removed in v2.0 on 26-11-13 - use Tools_FileFolder.SelectFolder(Title, InitialFolderName): it honours the start folder and returns the path with a trailing separator",
+        "MACAliasToPath": "removed in v2.0 on 26-11-13 - Private in Tools_FileFolder 4.0; keep a Private copy where it is needed",
+        "MACPathToAlias": "removed in v2.0 on 26-11-13 - Private in Tools_FileFolder 4.0; keep a Private copy where it is needed",
+        "OpenFile": "removed in v2.0 on 26-11-13 - use Tools_GoToLink.GoToLocation"
+      },
+      "renamed": {
+        "CloseIfOpen": "Tools_FileFolder.CloseIfOpen",
+        "EnumCompare": "Tools_FileFolder.EnumCompare",
+        "GetFile": "Tools_FileFolder.GetFile",
+        "GetFileName": "Tools_FileFolder.GetFileName"
+      }
+    },
+    "Tools_HTML": {
+      "aliases": [
+        "HTMLFormatter"
+      ],
+      "removed": {
+        "CleanOf": "Private since v2.0 (26-11-14), a helper of ReadableHTML",
+        "Filler": "Private since v2.0 (26-11-14) - use Tools_Strings.Filler",
+        "IsInArray": "Private since v2.0 (26-11-14), a helper of ReadableHTML",
+        "test": "removed in v2.0 (26-11-14), a demo Sub",
+        "treatInlineTags": "removed in v2.0 (26-11-14), replaced by Private HideInlineTags and ShowInlineTags"
+      }
+    },
+    "Tools_Log": {
+      "breaking": [
+        {
+          "note": "an llError line now leaves Err as it was (it was cleared), so a handler can log and then show or raise Err.Description; INFO and WARNING lines still clear it. Code under On Error Resume Next that logs an llError line and goes on to another Err test calls Err.Clear first, or it sees the old error again",
+          "proc": "WriteLog",
+          "since": "3.0"
+        }
+      ],
+      "members": {
+        "LogLevel": {
+          "bare": [
+            "WriteLog:1",
+            "WriteLog:LogLevel"
+          ],
+          "renamed": {
+            "Error": "llError",
+            "Info": "llInfo",
+            "Warning": "llWarning"
+          }
+        }
+      },
+      "removed": {
+        "GetInstallationPath": "never in the library's Tools_Log: a one-line shim over GetApplicationPath in the v2.0 copy from Modules.xlsb; the log folder comes from Tools_FileFolder.GetProjectPath, or SetLogFolder"
+      }
+    },
+    "Tools_MonitorInfo": {
+      "removed": {
+        "PrintMonitorInfo": "called only by the test procedures, removed with them in v1.0 on 26-10-08",
+        "TestActiveMonitorId": "a test procedure, removed in v1.0 on 26-10-08",
+        "test": "a test procedure, removed in v1.0 on 26-10-08"
+      }
+    },
+    "Tools_OutlookMail": {
+      "aliases": [
+        "SendEmailOutlookModule",
+        "Tools_Xl_OutlookMail"
+      ],
+      "breaking": [
+        {
+          "note": "a Function returning True when sent or displayed; a failure is logged and returns False (it was raised to the caller, or passed silently) - test the result. The module now needs Tools_Log 2.14 or later, or NO_TOOLS_LOG = 1 in the project's conditional compilation arguments",
+          "proc": "SendEmailOutlook",
+          "since": "2.0"
+        },
+        {
+          "note": "eFrom that no account has returns False and sends nothing (it sent from another account); without eFrom Outlook's default account sends (was the first account)",
+          "proc": "SendEmailOutlook",
+          "since": "2.0"
+        },
+        {
+          "note": "DeliveryTime is a Date (0 = at once): a call passing text must pass a Date (it was read by CDate in the user's locale)",
+          "proc": "SendEmailOutlook",
+          "since": "2.0"
+        },
+        {
+          "note": "a Function returning True when displayed, sent or saved; a failure is logged and returns False (it was raised to the caller) - test the result",
+          "proc": "SendInviteToMultiple",
+          "since": "2.0"
+        },
+        {
+          "note": "eFrom that no account has returns False (it used another account); without eFrom Outlook's default account is used (was the first account)",
+          "proc": "SendInviteToMultiple",
+          "since": "2.0"
+        },
+        {
+          "note": "returns \"\" on failure, logged (it raised); its files go to %TEMP%\\Tools_Xl_OutlookMail (SetTempFolder changes it); with ImagesToo the pictures are linked by full path and stay until KillTemps - call KillTemps after sending, or send with EmbedImages:=True",
+          "proc": "RangetoHTML",
+          "since": "2.0"
+        },
+        {
+          "note": "RangetoHTML, KillTemps and SetTempFolder moved to Tools_ToHtml (the update adds it); RangetoHTML's default folder is now %TEMP%\\Tools_ToHtml and its file is written as UTF-8",
+          "proc": "RangetoHTML",
+          "since": "3.0"
+        }
+      ],
+      "members": {
+        "olBodyMode": {
+          "bare": [
+            "SendInviteToMultiple:7",
+            "SendInviteToMultiple:mBodyMode"
+          ],
+          "renamed": {
+            "RichText": "obHTML",
+            "Unspecified": "obUnspecified",
+            "plain": "obPlain"
+          }
+        },
+        "olImportance": {
+          "bare": [
+            "SendInviteToMultiple:11",
+            "SendInviteToMultiple:mImportance",
+            "SendEmailOutlook:7",
+            "SendEmailOutlook:Importance"
+          ],
+          "renamed": {
+            "High": "oiHigh",
+            "Low": "oiLow",
+            "Normal": "oiNormal"
+          }
+        },
+        "olSendMode": {
+          "bare": [
+            "SendInviteToMultiple:12",
+            "SendInviteToMultiple:mSend"
+          ],
+          "renamed": {
+            "Display": "omDisplay",
+            "Save": "omSave",
+            "Send": "omSend"
+          }
+        }
+      },
+      "renamed": {
+        "KillTemps": "Tools_ToHtml.KillTemps",
+        "RangetoHTML": "Tools_ToHtml.RangetoHTML",
+        "SetTempFolder": "Tools_ToHtml.SetTempFolder"
+      }
+    },
+    "Tools_PloneTus": {
+      "aliases": [
+        "API_Plone_TUS"
+      ],
+      "breaking": [
+        {
+          "note": "URL, user and password are required: the fallback to one project's globals is gone. Pass them, or call Tools_Plone's PloneUploadFile / PloneUpdateFile, which fill them in through the project's IHttpAuth",
+          "proc": "PloneTusUpload",
+          "since": "2.0"
+        },
+        {
+          "note": "URL, user and password are required: the fallback to one project's globals is gone. Pass them, or call Tools_Plone's PloneUploadFile / PloneUpdateFile, which fill them in through the project's IHttpAuth",
+          "proc": "PloneTusReplace",
+          "since": "2.0"
+        }
+      ],
+      "renamed": {
+        "UpdateAPIFile_TUS": "PloneTusReplace",
+        "UploadAPIFile_TUS": "PloneTusUpload"
+      }
+    },
+    "Tools_Regex": {
+      "aliases": [
+        "Regex"
+      ],
+      "breaking": [
+        {
+          "note": "returns only the extract pattern filled in from the matches - the text outside them is no longer returned (a pattern with (.*) at both ends gives the same result on one line), and with GlobalReplace (the default) the extracts of every match are joined. It also honours IgnoreCase and MultiLine when looking for a match (it returned \"\" where only they matched)",
+          "proc": "RegExExtract",
+          "since": "2.0"
+        },
+        {
+          "note": "MatchNo above 1 returns that match (it always returned \"\"); MatchNo below 1 returns \"\" (it raised error 5)",
+          "proc": "RegEx",
+          "since": "2.0"
+        }
+      ]
+    },
+    "Tools_RibbonLocate": {
+      "aliases": [
+        "Tools_LocateRibbonElements"
+      ]
+    },
+    "Tools_Rounding": {
+      "aliases": [
+        "RoundingModule"
+      ],
+      "renamed": {
+        "Zeros": "Repeat"
+      }
+    },
+    "Tools_SafeTimerProc": {
+      "aliases": [
+        "LibTimers"
+      ]
+    },
+    "Tools_Strings": {
+      "aliases": [
+        "StringsModule"
+      ],
+      "breaking": [
+        {
+          "note": "RJ now pads on the left (right-justifies) and LJ on the right - they were swapped; a Form without (n), a value at least n wide, or neither RJ nor LJ returns the value unpadded (was error 5 or \"\"). Check callers that relied on the old padding side",
+          "proc": "Format2",
+          "since": "2.0"
+        },
+        {
+          "note": "the unused third parameter i is gone: a call passing three arguments no longer compiles - drop the third",
+          "proc": "InWrd",
+          "since": "2.0"
+        },
+        {
+          "note": "case-insensitive now (Option Compare Text); parameters renamed SearchIn, Find (were Str, s) - named-argument calls need the new names; an empty Find gives 0",
+          "proc": "CountInStr",
+          "since": "2.0"
+        },
+        {
+          "note": "parameter renamed FillChar (was Str) - named-argument calls need the new name; n <= 0 gives \"\" (was error 5 for n < 0)",
+          "proc": "Filler",
+          "since": "2.0"
+        },
+        {
+          "note": "11-13 of every hundred now take th (111th, was 111st)",
+          "proc": "OrderFormat",
+          "since": "2.0"
+        }
+      ],
+      "removed": {
+        "ReadFromText2": "an unused Private procedure, dropped in v2.0 on 26-10-21",
+        "SaveAsText": "an unused Private procedure, dropped in v2.0 on 26-10-21"
+      },
+      "supersedes": {
+        "Tools_Utilities": {}
+      }
+    },
+    "Tools_Utilities": {
+      "renamed": {
+        "CleanName": "Tools_Strings.CleanName",
+        "CleanURL": "Tools_Strings.CleanURL",
+        "ClearFromStr": "Tools_Strings.ClearFromStr",
+        "CollExists": "Tools_Arrays.CollExists",
+        "ContainsWord": "Tools_Strings.ContainsWord",
+        "GetAcronym": "Tools_Strings.GetAcronym",
+        "GetActiveFName": "Tools_Wd_Utilities.GetActiveFName",
+        "GetAsHTML": "Tools_Wd_Utilities.GetAsHTML",
+        "GetShellAndWait": "Tools_Shell.GetShellAndWait",
+        "GetTableByTitle": "Tools_Wd_Utilities.GetTableByTitle",
+        "HyperlinkWord": "Tools_Wd_Utilities.HyperlinkWord",
+        "IsGoodResponse": "Tools_API.IsGoodResponse",
+        "ParseDate": "Tools_DateTime.ParseDate",
+        "ReadFromText": "Tools_FileFolder.ReadFromText",
+        "RemoveSpecificCommandButton": "Tools_Wd_Utilities.RemoveSpecificCommandButton",
+        "RemoveWildCharacters": "UnescapeLineBreaks",
+        "ShellAndWait": "Tools_Shell.ShellAndWait",
+        "ToStr": "Tools_Arrays.ToStr",
+        "UnescapeLineBreaks": "Tools_Strings.UnescapeLineBreaks",
+        "cellText": "Tools_Wd_Utilities.cellText",
+        "xlNameMode": "CleanNameMode"
+      }
+    },
+    "Tools_Wd_Boost": {
+      "aliases": [
+        "Tools_Boost_Word"
+      ]
+    },
+    "Tools_Wd_DocProperties": {
+      "aliases": [
+        "Tools_DocProperties"
+      ]
+    },
+    "Tools_Wd_MappedControl": {
+      "aliases": [
+        "Wrd_Tools_MappedControl",
+        "Tools_Word_MappedControl"
+      ],
+      "breaking": [
+        {
+          "note": "in XML mode, the default XML part is \"CustomMap\", the one AddContentControlAndMap writes; it was one project's own name. A caller that relied on it passes that name as XMLPatrName.",
+          "proc": "FindCC",
+          "since": "3.0"
+        },
+        {
+          "note": "the default XML part is \"CustomMap\", the one AddContentControlAndMap writes; it was one project's own name. A caller that relied on it passes that name as XMLPatrName.",
+          "proc": "SetControlsViaXML",
+          "since": "3.0"
+        },
+        {
+          "note": "the default XML part is \"CustomMap\", the one AddContentControlAndMap writes; it was one project's own name. A caller that relied on it passes that name as XMLPatrName.",
+          "proc": "GetControlsViaXML",
+          "since": "3.0"
+        }
+      ]
+    },
+    "Tools_Wd_Utilities": {
+      "removed": {
+        "GetAsHTML": "Use Tools_ToHtml.RangetoHTML(Doc): it takes a Word document or range and never closes it. It copies the formatted text, not InsertRng's editable range: a caller that needs InsertRng's copy makes it into a temporary document and converts that"
+      }
+    },
+    "Tools_WebView2_Modal": {
+      "aliases": [
+        "Tools_WebView2_ShowWebpageModal"
+      ],
+      "breaking": [
+        {
+          "note": "with no UserDataFolder (and no DataName) the Edge profile is now the project's own, %LOCALAPPDATA%\\<file name>\\WebView2\\Profile; it was one fixed folder. A caller that relied on the old folder passes it as UserDataFolder, or its users sign in again.",
+          "proc": "ShowWebpageModal",
+          "since": "2.0"
+        },
+        {
+          "note": "the page closes the window by web message only when the caller names that message; it was always one fixed message. A page that posts a message to close needs it passed as CloseMessage. Title defaults to \"\" (was a fixed title), and no LoaderFolder means no extra folder (was a fixed one).",
+          "proc": "ShowWebpageModal",
+          "since": "3.0"
+        }
+      ],
+      "renamed": {
+        "EnsureWebView2Loader": "Tools_Wv2Loader.EnsureWebView2Loader"
+      }
+    },
+    "Tools_Wv2Modal": {
+      "breaking": [
+        {
+          "note": "the page closes the window by web message only when the caller names that message; it was always one fixed message. A page that posts a message to close needs it passed as CloseMessage.",
+          "proc": "ShowWv2Browser",
+          "since": "2.0"
+        }
+      ]
+    },
+    "Tools_Xl_Boost": {
+      "aliases": [
+        "BoostModule",
+        "Tools_Boost_Excel"
+      ]
+    },
+    "Tools_Xl_Cells": {
+      "aliases": [
+        "CellsModule"
+      ],
+      "breaking": [
+        {
+          "note": "now Tools_Arrays.MaxIfArr: returns Empty when no item matches (was 0, also a valid index of a 0-based array) - test IsEmpty; parameter Val renamed Value",
+          "proc": "MaxIfArr",
+          "since": "2.0"
+        },
+        {
+          "note": "now Tools_Arrays.MaxIfsArr: returns Empty when no row matches (was 0); OnceMode defaults to False (left out it raised error 13) and compares exactly, case-sensitive (was MATCH: case-insensitive, \"2\" found 2)",
+          "proc": "MaxIfsArr",
+          "since": "2.0"
+        },
+        {
+          "note": "now Tools_Arrays.FindAll: reads Vals from its lower bound, so element 0 of Array(...) counts (was skipped); parameter Val renamed Vals",
+          "proc": "FindAll",
+          "since": "2.0"
+        },
+        {
+          "note": "now really deletes the columns not listed and reorders the rest (it used to leave the sheet unchanged); with Mandatory:=False missing headers are skipped instead of doing nothing. Check callers before updating",
+          "proc": "KeepOnlyTheseColumns",
+          "since": "2.0"
+        },
+        {
+          "note": "second parameter is now Sh As Worksheet (was Wb): a call passing a workbook second raises error 13 - pass it as Wb:=; no longer deletes #REF and *!import_* names first (use DeleteNames)",
+          "proc": "ClearNamesLike",
+          "since": "2.0"
+        },
+        {
+          "note": "parameter Sh renamed Target (Worksheet, ListObject or Range); clears every table on the sheet, not only the first - named-argument calls need Target:=",
+          "proc": "RemoveFiltersFrom",
+          "since": "2.0"
+        },
+        {
+          "note": "parameter Sh renamed Target (Worksheet, ListObject or Range) and optional; resets every table on the sheet - named-argument calls need Target:=",
+          "proc": "ResetFilter",
+          "since": "2.0"
+        },
+        {
+          "note": "parameter Overrite renamed Overwrite - named-argument calls need the new name; a new comment no longer starts with two blank lines",
+          "proc": "AddComment",
+          "since": "2.0"
+        },
+        {
+          "note": "parameter Overrite renamed Overwrite - named-argument calls need the new name",
+          "proc": "AddToCell",
+          "since": "2.0"
+        },
+        {
+          "note": "AddIt writes the header in row r after the last filled cell of that row (was right of the CurrentRegion of UsedRange.Cells(r, 1), at that region's row)",
+          "proc": "GetCol",
+          "since": "2.0"
+        },
+        {
+          "note": "compares every column of the range itself (as RemoveDuplicates it counted columns from column A of the sheet)",
+          "proc": "RemoveDuplicateRows",
+          "since": "2.0"
+        },
+        {
+          "note": "the pattern is matched against the bare name (without \"Sheet!\"), ignoring case: \"dash_*\" now also clears sheet-scoped names (Sheet1!dash_a) and other cases (Dash_A); a pattern written with the sheet (\"Sheet1!dash_*\", \"*!dash_*\") no longer matches - drop the sheet part and pass Sh to limit it to the ranges on that sheet",
+          "proc": "ClearNamesLike",
+          "since": "3.0"
+        },
+        {
+          "note": "nkQueryRanges (and so nkAll / nkAllWithUnused) no longer deletes *!import_* names, only ExternalData_*; delete them by pattern: DeleteNames(nkAny, \"import_*\")",
+          "proc": "DeleteNames",
+          "since": "3.0"
+        }
+      ],
+      "removed": {
+        "MaxFEvent": "always raised error 91 (its dictionary was never set), removed in v2.0 on 26-10-23",
+        "Rs": "a Public constant (3) left over from the source project, removed in v2.0 on 26-10-23",
+        "Sleep": "a Public kernel32 Declare nothing here used, removed in v2.0 on 26-10-23 - declare Sleep Private in the module that needs it",
+        "Timestamp": "moved to Tools_Log 2.15 as LogElapsed (same arguments) on 26-10-23; it logs through WriteLog and writes nothing until EnableLogTimers is called. Not a rename: a rename would rewrite every bare Timestamp, variables and rs!Timestamp fields included",
+        "getSheetByCodeName": "removed in v2.0 on 26-10-23 - loop the Worksheets and compare .CodeName (needs no VBA project access)"
+      },
+      "renamed": {
+        "AddValidationFromList": "SetListValidation",
+        "FindAll": "Tools_Arrays.FindAll",
+        "Match": "XlMatch",
+        "MatchOld": "XlMatch",
+        "MaxIfArr": "Tools_Arrays.MaxIfArr",
+        "MaxIfsArr": "Tools_Arrays.MaxIfsArr",
+        "RemoveDuplicates": "RemoveDuplicateRows"
+      }
+    },
+    "Tools_Xl_Charts": {
+      "aliases": [
+        "AAAAGraphs"
+      ]
+    },
+    "Tools_Xl_Dates": {
+      "aliases": [
+        "DatesModule"
+      ],
+      "renamed": {
+        "FormatPeriod": "Tools_DateTime.FormatPeriod",
+        "GetDateFormat": "Tools_DateTime.GetDateFormat",
+        "GetDateValue": "Tools_DateTime.GetDateValue",
+        "TimeFormat": "Tools_DateTime.TimeFormat",
+        "getTime": "Tools_DateTime.GetTime"
+      }
+    },
+    "Tools_Xl_Sheets": {
+      "aliases": [
+        "SheetsModule"
+      ],
+      "breaking": [
+        {
+          "note": "without Wb, RenewSheet works on ActiveWorkbook (was ThisWorkbook) - pass ThisWorkbook where the code's own workbook is meant",
+          "proc": "RenewSheet",
+          "since": "2.0"
+        },
+        {
+          "note": "an error inside RenewSheet is logged and Nothing is returned (it was raised to the caller, or a failed rename passed unnoticed) - test the result with Is Nothing. The module now needs Tools_Log 2.14 or later, or NO_TOOLS_LOG = 1 in the project's conditional compilation arguments",
+          "proc": "RenewSheet",
+          "since": "2.0"
+        },
+        {
+          "note": "RenewSheet on a workbook that is not the active one activates the previously active workbook again (it left Wb active) - pass ActivateToo:=True, or activate Wb afterwards, where the code relied on that",
+          "proc": "RenewSheet",
+          "since": "2.0"
+        }
+      ]
+    },
+    "Tools_Xl_Sort": {
+      "aliases": [
+        "SortingModule"
+      ]
+    },
+    "UserForm_Calendar": {
+      "removed": {
+        "EndTimer": "removed in v4.0 on 26-10-24 with the user32 clock timer: frmETRcalendar 3.1 runs its clock on its own SafeTimer",
+        "StartTimer": "removed in v4.0 on 26-10-24 with the user32 clock timer: frmETRcalendar 3.1 runs its clock on its own SafeTimer",
+        "TimerProc": "removed in v4.0 on 26-10-24 with the user32 clock timer: frmETRcalendar 3.1 runs its clock on its own SafeTimer (TimerProc was the timer's AddressOf callback)"
+      },
+      "renamed": {
+        "GetDateFormat": "GetCalendarDateFormat"
+      }
+    },
+    "UserForm_MsgBox": {
+      "members": {
+        "NewMsgBoxStyle": {
+          "bare": [
+            "frmMsgBox.Display:3",
+            "frmMsgBox.Display:msgType"
+          ],
+          "renamed": {
+            "Checked": "CheckedIcon",
+            "Critical": "CriticalIcon",
+            "Document": "DocumentIcon",
+            "Exclamation": "ExclamationIcon",
+            "Information": "InformationIcon",
+            "None": "NoIcon",
+            "People": "PeopleIcon",
+            "Person": "PersonIcon",
+            "Question": "QuestionIcon",
+            "Save": "SaveIcon",
+            "Success": "SuccessIcon",
+            "UpFail": "UpFailIcon",
+            "UpSuccess": "UpSuccessIcon"
+          }
+        }
+      }
+    },
+    "WdFieldMap": {
+      "aliases": [
+        "ReportFields"
+      ],
+      "breaking": [
+        {
+          "note": "the first field that finds a value fills a content control and later fields for it are skipped (they used to overwrite it); it no longer calls Initialize, so the map holds only the fields the caller added; it is a Function returning the number of controls filled",
+          "proc": "FillUsing",
+          "since": "2.0"
+        },
+        {
+          "note": "Item(name) gives the first field of that name (it raised before, the items had no keys); a name no field has gives Nothing",
+          "proc": "Item",
+          "since": "2.0"
+        },
+        {
+          "note": "Remove(name) removes every field of that name (it raised before); Remove(number) as before",
+          "proc": "Remove",
+          "since": "2.0"
+        }
+      ],
+      "removed": {
+        "FillSummary": "an empty Sub, removed in v2.0 on 26-10-23",
+        "Initialize": "held a client workbook's hard-coded field mapping; removed in v2.0 on 26-10-23 - the caller Adds its own fields"
+      }
+    },
+    "WdFieldMapItem": {
+      "aliases": [
+        "ReportField"
+      ],
+      "breaking": [
+        {
+          "note": "Right is tried first and falls back to the cell below when its label is missing, its cell is empty or holds another label (Below used to override Right); it is a Function returning True when it filled the control",
+          "proc": "FillUsing",
+          "since": "2.0"
+        }
+      ]
+    },
+    "XlTable": {
+      "aliases": [
+        "Table"
+      ],
+      "breaking": [
+        {
+          "note": "puts the user's AutoFilter back after reading (it was left off): code that relied on GetVals to show all rows must call ShowAllData itself",
+          "proc": "GetVals",
+          "since": "2.0"
+        },
+        {
+          "note": "an unknown header or a position out of range raises error 5 (a position raised 9)",
+          "proc": "Item",
+          "since": "2.0"
+        },
+        {
+          "note": "no longer writes \"*\" into the caller's dValues for empty items; more values than key columns raise error 5",
+          "proc": "FindVal",
+          "since": "2.0"
+        },
+        {
+          "note": "parameter Val renamed NewValue: a call naming Val:= must say NewValue:=",
+          "proc": "InsertToCell",
+          "since": "2.0"
+        },
+        {
+          "note": "deletes rows strictly before (after) the date and keeps every row on it (kept one, deleted the others); an unknown column raises error 5 (did nothing)",
+          "proc": "RemoveDates",
+          "since": "2.0"
+        },
+        {
+          "note": "third parameter Hdr removed (it was unused): drop it from calls; an unknown header raises error 5",
+          "proc": "RemoveDuplicates",
+          "since": "2.0"
+        }
+      ]
+    },
+    "XlTableColumn": {
+      "aliases": [
+        "TableColumn"
+      ]
+    },
+    "frmInputBox": {
+      "breaking": [
+        {
+          "note": "returns Empty on Cancel, Escape and the close button - no longer \"Canceled\" (CanceledStr is gone). A caller holding the result in a String gets \"\", so a test against \"Canceled\" stops firing: hold it in a Variant and test IsEmpty",
+          "proc": "Display",
+          "since": "4.0"
+        },
+        {
+          "note": "the Public CtrlKeyDown, CtrlMouseDown and CtrlMouseUp are gone: they were CtrlEvent hooks, now Private handlers of mFieldEvents' events (CtrlEvents 3.0). Nothing outside the form should call them.",
+          "proc": "CtrlKeyDown",
+          "since": "5.0"
+        }
+      ]
+    },
+    "frmMsgBox": {
+      "breaking": [
+        {
+          "note": "returns \"Error\" when the box could not be shown (an error inside Display, logged at ERROR); it returned \"\", the same as Escape or X. A caller that treats \"\" as OK or as no choice now gets \"Error\": test for it where a failed box must not count as OK",
+          "proc": "Display",
+          "since": "3.0"
+        }
+      ]
+    },
+    "frmProgressBar": {
+      "renamed": {
+        "Reset": "ResetBars"
+      }
+    },
+    "frmTimePicker": {
+      "breaking": [
+        {
+          "note": "frmTimePicker now logs through Tools_Log (LogIt): a project without Tools_Log must set NO_TOOLS_LOG = 1, or an update adds Tools_Log",
+          "proc": "Display",
+          "since": "3.2"
+        }
+      ],
+      "removed": {
+        "CCName": "frmTimePicker 3.0 writes nowhere: Display returns the time and the caller writes it",
+        "Load": "replaced by Display(OldTime), which returns the time picked (OldTime on cancel)"
+      }
+    },
+    "frmWv2Browser": {
+      "breaking": [
+        {
+          "note": "the page closes the window by web message only when the caller names that message; it was always one fixed message. A page that posts a message to close needs it passed as CloseMessage.",
+          "proc": "Configure",
+          "since": "2.0"
+        }
+      ]
+    }
+  }
+}

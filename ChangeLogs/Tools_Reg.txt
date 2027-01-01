@@ -1,0 +1,86 @@
+Tools_Reg - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.6 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.5 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.4 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v2.2 - 26-10-10
+    * G1r (size-0 part): GetReg returns "" for a REG_SZ value that
+      reports size 0, instead of raising error 5 on Left$(s, -1).
+    * G2r: RegCreateKeyEx's lpdwDisposition gets its own Long
+      (Disposition) in SetReg, EnsureKey and CreateNewKey; before, it
+      was RegErrNum, the variable that also takes the return value.
+      ERROR_BADKEY (2) renamed ERROR_FILE_NOT_FOUND, its Windows name;
+      DelKey tests it as before.
+    * G3r: VBA7 Declares type DWORD and DWORD* parameters and LONG
+      returns as Long; handles and pointers stay LongPtr
+      (RegQueryValueExNULL's null lpData is now LongPtr, a pointer).
+      RegErrNum is a Long; GetReg's RegType and lData follow.
+      #Else: RegDeleteKeyValue gets Alias "RegDeleteKeyValueA", and
+      RegCreateKeyEx's class argument is a String as in the VBA7 branch
+      (vbNullString into a Long was a type mismatch). Handle variables
+      and the LongPtr returns of EnsureKey, GetHKey and GetLastRegError
+      are LongPtr under #If VBA7 and Long in #Else, so the pre-VBA7
+      branch can compile. Public signatures are unchanged on VBA7.
+    * GetHKey logs a warning (LOG_WARNING) when a key path has no
+      HKEY_ root; the key still goes to HKEY_CURRENT_USER. Each public
+      call parses its path once, so one warning per call. The
+      banner's Usage examples now name the root.
+
+v2.1 - 26-10-08
+    * House documentation: Library line, Author, Platforms, Usage and
+      Module Variables added to the banner; Dependencies rewritten to
+      what the code uses (AB_GlobalConstants dropped - nothing here
+      uses it); every procedure block given Parameters with defaults
+      and a Usage section.
+    * Logging through a private LogIt (Application.Run "WriteLog"),
+      so Tools_Log is optional; LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the old Info / Warning / Error level names, which
+      Tools_Log no longer defines (they are llInfo etc.).
+    * GetRegSubKeys: the name buffer was 513 bytes while RegEnumKeyExW
+      was told it held 512 WCHARs (1024 bytes) - a long key name
+      overran it. Buffer is now 2 * MAX_KEY_CHARS bytes (256 chars),
+      the length is a Long reset to MAX_KEY_CHARS before each call,
+      and the Declare's lpcName is ByRef Long (a DWORD*) in both
+      branches. BUF_SIZE removed (nothing else used it).
+    * SetReg, EnsureKey and CreateNewKey open keys with
+      KEY_READ Or KEY_WRITE instead of KEY_All_ACCESS (&H3F, which
+      lacks the standard rights). KEY_READ / KEY_WRITE added to the
+      access enum; KEY_All_ACCESS kept with a note.
+
+v2.0 - Nov 2025
+    * Added comprehensive error handling
+    * Added input validation
+    * Added documentation headers
+    * Improved DelKey with validation
+    * Added error logging
+
+v1.0 - Original version

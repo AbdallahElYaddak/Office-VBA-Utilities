@@ -1,0 +1,24 @@
+XlTableColumn - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 26-11-19
+    * Promoted from Pending/ into the library, with XlTable 2.0.
+      manifest.json: alias TableColumn.
+    * Field spelled Value: the VBE keeps one spelling per name for the
+      whole project, and the lower-case declaration re-cased every
+      .Value in a project that imported it.
+    * DataRange is Nothing when the column has no data row. Set Columns
+      ran Resize(0) under On Error Resume Next and left that on.
+    * The Unique cache is emptied when Columns is set, not when it is
+      read: a Get that threw the cache away made every Columns read
+      rebuild Unique.
+    * Unique reads the data cells in one Range.Value and skips only
+      repeated values (error 457), blanks and error values; any other
+      failure was swallowed with them.
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was TableColumn); house documentation added

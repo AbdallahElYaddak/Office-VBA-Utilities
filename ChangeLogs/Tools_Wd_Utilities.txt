@@ -1,0 +1,159 @@
+Tools_Wd_Utilities - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.5 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.4 - 26-12-30
+    * Unprotect leaves a document alone that is not protected, with
+      an INFO line. Word raised 4605 and it was logged as an ERROR.
+      The style lock is still recorded for Protect
+
+v2.3 - 26-12-15
+    * HyperlinkWord searches first and changes a control only when it
+      holds the word: a plain-text control is no longer converted
+      for "Teamsters Hall" (new private FindWord)
+    * HyperlinkWord skips a control showing its placeholder text (Word
+      raised 4103 linking it) and unlocks a locked control for the
+      link, locking it again after (the link failed with 4605)
+
+v2.2 - 26-12-03
+    * HyperlinkWord matches whole words only (Find.MatchWholeWord): "Teams" was linked
+      inside "Teamsters" and "Steamship", "Zoom" inside "Zoomers". Measured 26-12-03 on
+      one project's Meeting Notes template under the Word harness. The same test found
+      no overrun: with the word absent from the range, Find returned False and nothing
+      in the neighbouring ActualLocation control or the body was linked. The one overrun
+      seen, a range whose whole text is the word, is the case 2.1 already links
+      directly.
+
+v2.1 - 26-12-03
+    * HyperlinkWord links a range whose whole text is the word (a
+      content control holding just "Zoom"); Find never matched it, so
+      no link was added and "Word not found" was logged
+    * HyperlinkWord makes a plain-text content control holding the word rich text first,
+      through the new private MakeRichTextControl: the control is unmapped and becomes
+      rich text, keeping its text, tag, title and locks; the custom XML node it was
+      mapped to is kept with its value, so other controls mapped to it and code reading
+      it are unaffected (the INFO line counts those controls). Word refuses a hyperlink
+      in a plain-text control (error 4605, "partially covers a plain text content
+      control"). Why: One project's older Meeting Minutes have a plain-text
+      PlannedLocation bound to a custom XML node, and never got their Zoom link.
+
+v2.0 - 26-11-22
+    * GetAsHTML removed. Tools_ToHtml's RangetoHTML takes a Word document or range,
+      never closes it, keeps the source's style definitions and can keep pictures
+      (ImagesToo) - GetAsHTML closed the caller's document unless KeepOpen, and was tied
+      to InsertRng's copy. Its one known caller is in one project: it makes its own
+      InsertRng copy into a temporary document and converts that. manifest.json records
+      GetAsHTML as removed, so an update holds a file that still calls it instead of
+      breaking it. SetPrintLayout and InsertRng stay.
+
+v1.8 - 26-11-04
+    * InsertRng mode 2 (main section): after pasting, every list number
+      in the copy, bullets included, is turned into plain text set to the
+      source paragraph's ListString - what modes 1 and 3 have done since
+      1.1. The source's numbers are read before the paste, and the
+      conversion runs after the HighlightedRng step, whose offsets the
+      number text would move.
+    * New private FreezeListNumber(Doc, Para, SrcListString): the
+      conversion modes 1 and 3 did inline, now shared by all three modes.
+      Modes 1 and 3 behave as before; an error in it is now logged.
+    Why: pasted into a new document, a section that starts partway through a numbered
+    list is renumbered by Word: in one project's Scope breakdown (ExportRange), items 4.
+    5. 6. came out 1. 2. 3., and an outline 1.3. came out 1.1.. Measured under the
+    harness 26-11-04 with the installed add-in 4.02.197.
+
+v1.7 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.6 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.5 - 26-10-22
+    * GetAsHTML puts its temporary document back in Print Layout before
+      closing it, on the normal path and in CleanUp.
+    * New Public SetPrintLayout(Doc): Print Layout, errors ignored. Public so a
+      project's own HTML exports can call it before their closes.
+    Why: Word opens a new document in the view of the last window closed, and SaveAs2 to
+    filtered HTML switches the saved document's window to Web Layout. GetAsHTML closed
+    its temporary document right after that save, so every new document after it - blank
+    or from any template - opened in Web Layout. In one project that happened after
+    every Meeting Agenda upload. Measured under the harness 26-10-22: blank opens in 3
+    (Print); save one as filtered HTML (it becomes 6) and close it; the next blank opens
+    in 6; close one in Print and the next opens in 3.
+
+v1.4 - 26-10-21
+    * Dependencies: ReadFromText now comes from Tools_FileFolder
+      (Tools_Utilities is deprecated). No code changed.
+
+v1.3 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v1.2 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v1.1 - 26-10-10
+    * W2 (part): InsertRng, modes 1 and 3 - when the first paragraph
+      could not be pasted, the greying is skipped; x stayed 0 and the
+      grey ran from the start of the document
+    * W4 (part): HyperlinkWord clears the Find formatting and sets
+      Forward, Format, MatchCase, MatchWholeWord, MatchWildcards,
+      MatchSoundsLike and MatchAllWordForms itself (a plain-text
+      search), instead of inheriting them from earlier searches
+    * W1: RangeLines counts the lines a range spans
+      (ComputeStatistics(wdStatisticLines), at least 1); it always
+      returned 1, so InsertRng's HighlightLines budget counted
+      paragraphs, not lines
+    * W2: InsertRng no longer calls ConvertNumbersToText on the
+      source range, which changed the source document's numbering.
+      The pasted copy is converted instead, and its number text set
+      to the source paragraph's ListString, so the text is the same
+    * W3: GetAsHTML - the temporary document saves its HTML as UTF-8
+      (WebOptions.Encoding), matching ReadFromText's UTF-8 read;
+      error handling from the first statement, the temporary
+      document closed and the HTML file deleted on every exit, errors
+      logged through LogIt and "" returned. KeepOpen unchanged (Doc
+      closed without saving when False), now documented prominently
+    * W4: HyperlinkWord searches a duplicate of Rng, so the caller's
+      range no longer moves to the match (a second call on the same
+      range searched only the first match); new Optional ScreenTip,
+      default "Click to join" as before
+    * W5 (part): RemoveSpecificCommandButton also searches floating
+      shapes (Doc.Shapes, OLE controls) when no inline one matches
+
+v1.0 - 26-10-08
+    * Split from Tools_Utilities 3.0: GetAsHTML, GetActiveFName,
+      GetTableByTitle, cellText, HyperlinkWord,
+      RemoveSpecificCommandButton
+    * Protect, Unprotect (with EnforcedStyleColl), InsertRng and
+      RangeLines moved in from the project's Global_Functions
+    * Code unchanged apart from logging and constants: WriteLog calls
+      go through a private LogIt (as in Tools_GoToLink), and the
+      project constants BRKwrd and HighlightLines are Private here
+      with the project's values
+    * GetAsHTML no longer touches the project's CodeIsRunning flag:
+      a caller that needs it set while the temporary document is
+      open sets it around the call. The module has no project
+      dependency left.
+    * InsertRng: a leftover debugging line that stopped the code
+      on one particular paragraph ("For the environmental review, *")
+      is removed.

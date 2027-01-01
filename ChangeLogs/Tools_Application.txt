@@ -1,0 +1,45 @@
+Tools_Application - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.5 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.4 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v1.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v1.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError). No code changed.
+
+v1.1 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+
+v1.0 - 26-09-24
+    * Original code, now documented: module banner and a comment
+      block on every procedure. No code changed.

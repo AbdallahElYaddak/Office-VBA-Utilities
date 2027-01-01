@@ -1,0 +1,44 @@
+WebView2 - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.6 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.5 - 26-12-22
+    * WaitNavigation and ExecuteScriptSync sleep 1 ms on every pass;
+      they kept a CPU core busy.
+
+v1.4 - 26-10-20
+    * Environment_CreateWebResourceResponse returns As Variant, spelled
+      out (it returns Empty, as documented).
+
+v1.3 - 26-09-27
+    * Description and Dependencies name Tools_WebView2_Modal, the new
+      name of Tools_WebView2_ShowWebpageModal. No code changed.
+
+v1.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.1 - 26-09-25
+    * Author and License lines credit tarboh with the upstream
+      GitHub URL. No code changed.
+
+v1.0 - 26-09-24
+    * Original code (tarboh, WebView2-For-Excel-VBA, upstream
+      class WebView2), vendored and documented: banner and a
+      comment block on every procedure (replacing the upstream
+      <summary> comments); the Japanese comments, already lost
+      to '?' characters before export, rewritten in English;
+      file now pure ASCII.
+    * Pre-existing local edits: start page taken from GetUserformURL instead of
+      upstream's hard-coded URL; dead upstream procedures that did not compile under
+      Option Explicit commented out.
+    * Edge user-data (profile) folder taken from
+      Tools_WebView2_ShowWebpageModal.GetUserDataFolder instead of a hard-coded folder.
+    * #Error message, lost to '?' characters before export,
+      rewritten in English.

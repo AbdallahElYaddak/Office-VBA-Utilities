@@ -1,0 +1,68 @@
+Tools_Rounding - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.3 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.2 - 26-10-10
+    * R2: NormalizeScientificNotation / BuildDecimalString expand E
+      notation correctly - the position passed on is the number of
+      digits before the point (the mantissa's length when it has no
+      point), BuildDecimalString pads exactly to it or puts the point
+      back inside the digits, and a minus sign is set aside and put
+      back in front ("-1.5E-3" gave "0.0-15"). Their KNOWN BUG notes
+      and the Usage examples are updated.
+    * R4: Repeat's parameter Str (VBA's Str function) is RepeatText;
+      the unused decimalPos parameter of ExtractBaseValue and
+      ExtractComparisonDigits is removed (their only caller is
+      ApplyCustomMidpointRounding, updated)
+    * R1: RndUp rounds away from zero like Excel's ROUNDUP: a value
+      already on a whole unit stays (RndUp(3, 0) was 4), anything
+      past it goes one unit further from zero (RndUp(-3.7, 0) was
+      -3, now -4). It scales the value as a Decimal, so RndUp(2.3, 1)
+      is 2.3, not 2.4; a value with no digit below MAX_SCALED (1E+15)
+      units is returned as it is. RoundUpx inherits it:
+      RoundUpx(110, 10) is 110 (was 120). KNOWN BUG notes removed;
+      ROUND_UP_FACTOR, no longer used, removed.
+    * R3: Rndx's default midpoint rounds a half away from zero
+      (Rndx(3.45, 1) was 3.4, VBA's Round taking it to even):
+      ApplyStandardRounding scales as a Decimal and compares the
+      remainder with 0.5. The custom midpoint path is rewritten: the
+      sign is set aside, the digits are read without the separator,
+      and the first Len(MidNum) digits past the rounding position
+      are compared with MidNum - also for a negative Digits and a
+      negative number, which went wrong before (Rndx(-3.47, 1, 4)
+      gave -3.3). CalculateRoundingPosition, ExtractBaseValue and
+      ExtractComparisonDigits take the digit string and the kept
+      count instead. The decimal separator is the system one (new
+      SystemDecimalSeparator, from CStr(1.5)) in Rndx's helpers and
+      in NormalizeScientificNotation / BuildDecimalString;
+      DECIMAL_CHAR removed. Val, which reads only ".", is no longer
+      used on a number with a separator. Usage examples give the
+      actual results.
+
+v2.1 - 26-10-08
+    * House documentation: Library line, Author, Platforms, Usage,
+      Host; banner moved below the Option line; every procedure
+      block has Usage. No code changed.
+    * KNOWN BUG notes, traced through the code, in the blocks of
+      RndUp, RoundUpx, NormalizeScientificNotation and
+      BuildDecimalString; Usage examples that show the intended
+      rather than the actual result are marked. No code changed.
+    * RndDown's block corrected: Int rounds toward negative infinity,
+      not toward zero.
+
+v2.0 - 2025-11-30
+    * Added comprehensive error handling
+    * Split complex functions into single-purpose helpers
+    * Improved variable naming for clarity
+    * Added module and function documentation
+    * Documented magic numbers with constants
+
+v1.0 - 2025-01-22
+    * Original version

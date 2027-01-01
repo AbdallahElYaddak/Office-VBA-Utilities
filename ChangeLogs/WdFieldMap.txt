@@ -1,0 +1,44 @@
+WdFieldMap - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.4 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.3 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.2 - 26-10-24
+    * Add's optional BelowTable: a table field also takes the paragraphs
+      after its label's table (see WdFieldMapItem)
+
+v2.1 - 26-10-23
+    * Values added: every field's value in a Dictionary, by SummaryName
+    * WdFieldLookup enum and Add's optional Lookup, Offset, Paragraphs,
+      After and WholeCell (see WdFieldMapItem)
+    * Separator added (default vbCr); StartsWithLabel added
+    * Values and FillUsing read the document's text and content control names once
+      (HasText, HasControl): a field whose label or control is not in it is skipped
+      without asking Word; a table's cells are read once for all its column fields
+      (CachedCells, CacheCells). Why: from Excel every call to Word costs 40-60 ms, and
+      a missed label still paid it; with ~100 fields per document one took 3.8 s.
+      Measured on 10 documents under the harness (26-10-24): 3.8 -> 1.2 s, established
+      note 7.7 -> 2.9 s, comprehensive note 20 -> 14 s.
+
+v2.0 - 26-10-23
+    * Into the library from Pending as WdFieldMap (was ReportFields, from
+      a client workbook). Initialize and its hard-coded medical mapping
+      removed (the caller adds its fields); the empty FillSummary removed
+    * FillUsing: the first field that finds a value fills a control;
+      later fields for it are skipped (they overwrote it). Returns the
+      number of controls filled
+    * Item and Remove by name work (items were unkeyed, so only numbers
+      did): Item gives the first field of that name, Remove removes
+      every field of that name
+    * IsLabel and Clear added
+
+v1.0 - Original version (date unknown), as ReportFields

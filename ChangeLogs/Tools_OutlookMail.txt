@@ -1,0 +1,110 @@
+Tools_OutlookMail - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.1 - 26-11-23
+    * The retry's wait (private Pause) sleeps 100 ms between DoEvents
+      (kernel32 Sleep, declared Private) instead of looping on Now with
+      DoEvents, which kept a CPU core busy for the whole wait; it is timed
+      with Timer to a tenth of a second (Now has whole seconds), across
+      midnight too. Owner's choice of 26-11-23 over a plain Sleep, which
+      would freeze the host for the wait.
+    Tests (Run-Pause.ps1, Word 16 under the harness, Pause called through Word's Run):
+    Debug > Compile in Word passes. 3.1: Pause 1 took 1.10 s with 0.16 s of Word CPU,
+    Pause 3 3.03 s with 0.08 s. Control, 3.0 from main: Pause 1 0.95 s with 1.03 s CPU,
+    Pause 3 3.99 s with 3.97 s CPU. The retry path itself is still untested: nothing in
+    the lab makes Outlook go away mid-send.
+
+v3.0 - 26-11-22
+    * EmbedImages: the Content-ID was stored as garbage, so the pictures did not show in
+      the body; fixed. A String variable passed to PropertyAccessor.SetProperty
+      late-bound goes by reference, and Outlook stores three random characters instead
+      of the text; a literal, CStr() or a Variant goes by value and is stored right
+      (probe of 26-11-22). 2.0's test checked only that a Content-ID existed, so it
+      passed; the test now compares it with the cid: link in the body.
+    * Renamed from Tools_Xl_OutlookMail; Host: Any. The retry waited with
+      Excel's Application.Wait, which Word, Access and PowerPoint lack;
+      it now loops on Now with DoEvents (private Pause).
+    * RangetoHTML, KillTemps and SetTempFolder moved to Tools_ToHtml (new
+      module, which also converts Word documents and ranges); its default
+      folder is %TEMP%\Tools_ToHtml.
+    * EmbedImages removes every <link> tag whose href is a local file
+      (new private IsLocalLinkTag): Word's full Web Page adds themeData
+      and colorSchemeMapping links beside Excel's File-List, and with the
+      links rewritten to full paths they showed the sender's local path.
+    Tests (under the Office harnesses, Office 16): Debug > Compile in Excel and Word,
+    and in Access with Tools_Log and with NO_TOOLS_LOG = 1 (a control build without
+    either fails, as it must); Excel 38 checks, Word 29 checks, Outlook 16 driven from a
+    Word project 20 checks (an unknown eFrom, an invite, a Word document with a picture
+    mailed with EmbedImages in both formats, displayed and inspected), all PASS. Not
+    verified: how the mails render at the recipient (the outlook.com inbox did not sync
+    in an automation-started Outlook); the retry path. Real sends from Word, Gmail
+    account to outlook.com (two rounds, filtered and full Web Page): none left Outlook.
+    The filtered mails sat unsent in the outlook.com account's Outbox (the default
+    store), the full ones in the Gmail account's Outbox. Corrected 26-11-22: this entry
+    first said the filtered mail was sent and that FullHtml blocked sending - the check
+    watched only the Gmail Outbox. Delivery from an automation-started Outlook was not
+    achieved, in either format; cause not traced. Corrected 26-11-23: the stuck sends
+    were the Gmail account's expired sign-in in Outlook, not automation. After the owner
+    signed in again, a filtered send from Word (Gmail to outlook.com, EmbedImages) was
+    delivered in about 2 minutes, picture attached hidden with the Content-ID the body
+    links to; the mail stuck since 26-11-22 17:57 went out with it.
+
+v2.0 - 26-11-21
+    * SendEmailOutlook and SendInviteToMultiple are Functions returning
+      True when done; a failure is logged and returns False. They
+      retry with a new Outlook when the instance went away.
+    * eFrom picks the account by its SMTP address (the match never
+      worked); no match fails instead of sending from another account;
+      without eFrom Outlook's default account sends (was the first).
+    * DeliveryTime is a Date (0 = at once), not text read by CDate.
+    * Enum members prefixed: omDisplay/omSend/omSave,
+      oiLow/oiNormal/oiHigh, obUnspecified/obPlain/obHTML; RichText
+      (which was HTML) is obHTML, and obRTF (3) is new.
+    * New EmbedImages option: local pictures in an HTML body are
+      attached with a Content-ID so recipients see them.
+    * RangetoHTML: ImagesToo now carries pictures and charts (it
+      carried none) and links them by full path; a unique file per
+      call (the same range twice raised 457); files in
+      %TEMP%\Tools_Xl_OutlookMail or SetTempFolder (new); returns ""
+      and logs on error, closing its temporary workbook.
+    * KillTemps deletes every kept file and its image folder, skips
+      missing ones and empties the list (it raised 53 and kept files).
+    Promoted from Pending/ after the closer look of 26-11-21 (Pending row 6). What the
+    closer look found in 1.0 - measured under the Excel harness (Excel 16.0.20326.20318)
+    or read from Outlook's type library MSOUTL.OLB:
+    - The eFrom match compared an Account object with a string; Account
+      has no default member, so it could never match (type library).
+    - ImagesToo published no picture: PasteSpecial xlPasteAll leaves
+      charts behind (0 shapes pasted; a plain Paste brings them). The
+      link rewrite looked for "Temp_files/", a name Excel never uses.
+    - The same range twice raised 457 (Temps keyed by the address);
+      KillTemps after a plain call raised 53, and with two files it
+      deleted the first twice and kept the rest.
+    - Not a bug after all: AppointmentItem does have BodyFormat (the
+      1.0 notes guessed it had not); the invite test sets every mode.
+    - RichText = 2 is Outlook's olFormatHTML; RTF is 3.
+    Also new: Excel's <link rel=File-List href="..."> is removed from an embedded body
+    (it showed the sender's local temp path). An Outlook started by automation shuts
+    down when its last window closes; a send right after that failed with 462 or
+    0x800706BE, hence the retry (twice, 3 s apart). The retry path itself was not
+    reached in the test runs. Tests: Debug > Compile compiles (with Tools_Log); RunTests
+    30 checks PASS (enums, temp folder, plain and ImagesToo conversions, KillTemps, the
+    error path, LocalPathOf); RunOutlookTests 22 checks PASS against Outlook 16 with
+    three accounts (account choice, a failing eFrom, invites in every body format
+    displayed and discarded, an embedded-image mail displayed and inspected, one real
+    send with an embedded chart and one plain send, high importance). Not tested: the
+    NO_TOOLS_LOG build, the retry path, how the received mails render at the recipient.
+    Corrected 26-11-22: neither real send left Outlook - both were found unsent in the
+    outlook.com account's Outbox; "sent" rested on the Gmail account's Outbox being
+    empty. Their Content-ID was also garbage (fixed in 3.0). Corrected again 26-11-23:
+    the cause was the Gmail account's expired sign-in (see v3.0). From 17:14 on 26-11-21
+    Excel crashed (0xc0000409 in ntdll) on any PublishObjects.Publish that follows a
+    clipboard paste in the same session - 1.0 and 2.0 alike, and a ten-line loop with no
+    module code; it ran clean all afternoon before. Not caused by this module.
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was SendEmailOutlookModule); house documentation added

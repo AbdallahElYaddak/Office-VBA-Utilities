@@ -1,0 +1,33 @@
+Tools_FileSystem - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.4 - 26-11-02
+    * FileModifiedUtc added: a file's last-write time in UTC, read with
+      GetFileAttributesExW and converted with no time zone. VBA's
+      FileDateTime applies today's bias, so after the 26-11-01 DST change
+      every stored File Modified in a client workbook's data sheet was an
+      hour off its file and all 358 rows were read again. Raises 53 like
+      FileDateTime when the path cannot be read; Windows only.
+
+v1.3 - 26-10-11
+    * MovePath added: moves or renames a file or folder with
+      MoveFileExW on \\?\ paths - any characters, any length, never
+      overwriting - and returns the Win32 error code instead of
+      raising. ERROR_FILE_EXISTS and ERROR_ALREADY_EXISTS made Public
+      for callers that retry under another name.
+
+v1.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.1 - 26-09-26
+    * IsFolder and FileExists: #If Mac branch through GetAttr, so
+      Tools_FileFolder's Mac paths keep working now that it calls
+      them.
+    * Usage added to the blocks of the seven private helpers;
+      Dependencies written in the form vbu.py reads.
+
+v1.0 - Original version (26-09-26)

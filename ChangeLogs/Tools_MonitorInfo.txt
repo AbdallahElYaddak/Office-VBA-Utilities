@@ -1,0 +1,108 @@
+Tools_MonitorInfo - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.6 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.5 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.4 - 26-10-20
+    * Public Consts typed: CCHDEVICENAME, TwipsPerInch, NULL_MONITOR,
+      PRIMARY_MONITOR, NEAREST_MONITOR As Long (were Integer, from the
+      literal); DpiPerPixelCm As Double.
+
+v1.3 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v1.2 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v1.1 - 26-10-10
+    * M4: VBA7 Declares typed as Windows declares them. MonitorFromWindow's
+      flags and LoadLibraryEx's dwFlags (DWORDs) are Long, not LongPtr.
+      FreeLibrary, EnumDisplayMonitors, GetMonitorInfo and
+      SetForegroundWindow return Long, not Boolean (a Win32 BOOL is 4
+      bytes), in both branches; their callers here test "= 0" instead
+      of "= False" (same result). FunctionExist's hHandle and
+      GetScalingFactor's hwnd are LongPtr under #If VBA7 and Long in
+      #Else, so the pre-VBA7 branch can compile.
+    * M2: new Public GetWindowDpi(hwnd): a window's per-monitor DPI
+      through GetDpiForWindow when user32 has it (FunctionExist), else
+      the system DPI (GetDpi); window 0 is the host's active window;
+      never 0 - 96 when nothing can be read. Private
+      ActiveWindowHandle (Application.ActiveWindow.hwnd, 0 when there
+      is none) and constant DEFAULT_DPI added for it.
+    * M1: GetScalingFactor checks GetDpiForWindow exists (through
+      GetWindowDpi) and falls back to the system DPI; with no active
+      window, or on any error, it logs a warning and returns 1 (no
+      scaling) - before, it raised with no window, error 453 before
+      Windows 10 1607, and could return 0.
+    * M2: GetMonInfo returns Nothing when GetMonitorInfo fails (it
+      returned a Collection of zeros); GetWindowMonitorInfo and
+      GetActiveMonitorId pass that Nothing on, documented.
+      PixelToTwips uses 96 DPI when GetDpi fails (it divided by -1 and
+      returned a negative number).
+    * M4: GetMonitorId returns Long (it had no type, so Variant); the
+      value is unchanged, UBound of MonitorId.
+    * Platforms line: GetDpiForWindow is no longer required (the
+      system DPI is used where it is missing).
+
+v1.0 - 26-10-08
+    * Original code, now documented
+    * Logging: the WriteLog call in GetScalingFactor goes through a
+      private LogIt (Application.Run; the Immediate window when the
+      project has no Tools_Log). MODULE_NAME and LOG_* constants added.
+    * GetDpiForWindow Declare (both branches) moved here, Private, from
+      Tools_RibbonLocate: GetScalingFactor, its only user, now stands
+      alone.
+    * FAILED and LOGPIXELSX made Private: Public copies of both names
+      in the WebView2 modules made them ambiguous in one project.
+    * VBA7 Declares carry handles as LongPtr: GetDC (argument and
+      return), ReleaseDC, GetDeviceCaps (hdc), SetForegroundWindow,
+      FindWindow's return and MessageBoxEx's hwnd. MonitorEnumProc's
+      hMonitor, hdcMonitor and dwData, GetDpi's DC and GetMonInfo's
+      handle conversion (CLngPtr) follow. #Else: MonitorFromWindow
+      returns Long, not the undefined type hMonitor.
+    * Test procedures test and TestActiveMonitorId removed, and
+      PrintMonitorInfo, which only they called; the banner's Usage
+      shows the equivalent.
+    * GetWindowMonitorId and GetWindowMonitorInfo added, for any
+      window (0 = the foreground window, through a new Private
+      GetForegroundWindow Declare). GetActiveMonitorId keeps its
+      signature and behaviour and now finds the form's window and
+      calls GetWindowMonitorInfo.
+    * RECT: comment that Left and Right are the Windows struct's names
+      and VBA reserved words - not to be renamed, not to be reused.
+    * FAILED always logs, through LogIt at LOG_ERROR, with the API name
+      and Err.LastDllError (read first). Before, it did nothing unless
+      passed errMsg True, which none of its 8 callers did; with it, it
+      showed a message box only when LastDllError was 0 (inverted),
+      through a VBA7 MessageBoxEx Declare with no Alias (error 453).
+      errMsg parameter removed.
+    * MessageBoxEx Declares (both branches) and the MB_OK,
+      MB_ICONWARNING and MB_SETFOREGROUND constants removed: FAILED was
+      their only user.
+    * FunctionExist logs a DLL that is not loaded yet and a missing
+      function as warnings, a DLL that cannot be loaded as an error,
+      and stops there instead of calling GetProcAddress and
+      FreeLibrary on a zero handle.

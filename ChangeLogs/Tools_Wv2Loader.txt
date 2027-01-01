@@ -1,0 +1,24 @@
+Tools_Wv2Loader - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.2 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v1.1 - 26-11-01
+    * New SetWv2DataName: Wv2DataFolder uses a fixed folder name
+      instead of the project's file name. Why: the folder holds the Edge
+      profile, so a template renamed for each version (Letters_<date>.dotm)
+      started with an empty profile and its user had to sign in to the
+      site again. A name with \ / : * ? " < > | raises error 5; "" goes
+      back to the file name.
+
+v1.0 - 26-10-24
+    * EnsureWebView2Loader and FindRuntimeLoader moved here from
+      Tools_WebView2_Modal 1.9, shared by the old WebView2 stack and the
+      Wv2 engine; LoaderFolder is now optional.
+    * New Wv2DataFolder: a per-project WebView2 folder under
+      %LOCALAPPDATA%.

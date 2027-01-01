@@ -1,0 +1,4 @@
+_conflicts/
+.seed-originals/
+__pycache__/
+*.incoming

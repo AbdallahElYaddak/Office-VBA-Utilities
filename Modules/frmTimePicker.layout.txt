@@ -1,0 +1,7 @@
+frmTimePicker  [W 155.25] [H 105.75]  [client 143.25 x 76.5]  [Caption 'Time Picker']
+    btnSave                    ICommandButton   L 35.65    T 42       W 72       H 24       Tab 5    Vis True   'Save'
+    cbttTime                   IMdcCombo        L 95.8     T 12       W 36.2     H 18       Tab 2    Vis True   ''
+    sbhTime                    ISpinbutton      L 41.45    T 12       W 12.85    H 18       Tab 0    Vis True   ''
+    sbmTime                    ISpinbutton      L 83.7     T 12       W 12.85    H 18       Tab 1    Vis True   ''
+    tbhTime                    IMdcText         L 11.3     T 12       W 30.2     H 18       Tab 3    Vis True   ''
+    tbmTime                    IMdcText         L 53.5     T 12       W 30.15    H 18       Tab 4    Vis True   ''

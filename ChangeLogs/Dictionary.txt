@@ -1,0 +1,82 @@
+Dictionary - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0.1 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v2.0.0 - 26-11-17
+    * BREAKING: Item and KeyName take keys only. A key that is not
+      there gives Empty / "" - a number used to be read as a position.
+    * ItemAt and KeyAt added: the pair at a 1-based position, error 9
+      out of range. Use them to read by position.
+    * Mac path: Exists, Add, Item Let / Set, Remove and Key Let no
+      longer take a missing number as a position (Add raised 457,
+      Item Let replaced another pair).
+    * ToString lists every pair once, in order.
+    * Why: Item and KeyName took a key and a position through one
+      parameter, so any numeric-keyed dictionary was ambiguous. With
+      d(1), d(2), d(4), d(5) set, d(3) gave d(4)'s item, a loop
+      For i = 1 To Count over d(i) read a, b, d, d and never reached
+      e, and ToString listed "4: d" twice. On the Mac path the
+      fallback sat in dict_GetKeyValue, so every keyed member had it:
+      with keys 10 and 9 in, Add 2.5 raised 457 and d(2) = "x"
+      replaced the pair 9. A rule on the key's type (Long only, or
+      whole numbers only) was considered and rejected: integer keys
+      stay ambiguous under it. So positions got their own members.
+    * Not upstream: VBA-Dictionary v1.4.1 has no index access, no
+      KeyName and no ToString. The fallbacks were house edits already
+      in the first copy this repo holds (1.4.4).
+    * Measured under the Excel harness 26-11-17, both paths (the Mac path run on
+      Windows): no keyed member takes a missing number or numeric string as a position
+      any more; ItemAt / KeyAt read every pair in order and raise 9 at 0 and Count + 1;
+      ToString handles an object key (it raised 450). The 1.5.0 sort tests pass (197)
+      with their two position reads moved to KeyAt / ItemAt.
+
+v1.5.0 - 26-11-17
+    * SortByKey and SortByItem added: sort the pairs in place,
+      numbers numerically and text without regard to case; ties
+      keep their order. Own merge sort, so still no dependencies.
+    * How: dict_SortPairs reads the keys and items out, orders an index
+      vector, empties the dictionary and adds the pairs back, on both
+      paths of the class. Object keys (by key) and object or array
+      items (by item) raise error 13 before anything is moved.
+    * The comparison is a private copy of Tools_Arrays' CompareValues,
+      so the order equals Tools_Arrays.SortDictionary's and the class
+      keeps zero dependencies. CompareMode is not consulted: text is
+      always compared without regard to case.
+    * Why a bottom-up merge sort and not a port of Tools_Arrays'
+      quicksort: stable by nature, n log n on any input, no recursion,
+      about 40 lines. Measured under the harness 26-11-17 (Excel 16.0),
+      sort step alone, 100,000 text keys: random 1.63 s against 1.85 s
+      for the quicksort port, already sorted 0.15 s against 1.33 s,
+      reversed 0.92 s against 2.35 s. Whole SortByKey, 100,000 random
+      text keys: 2.4 s (Windows path), 3.8 s (Mac path, run on Windows).
+    * Replaces the idea in Pending's SortableDictionary (a commented-out
+      VBA-Dictionary 1.4.3 with SortByKey and Sort), whose two selection
+      sorts did not work; none of its code was used.
+    * Not changed, found while testing: on the Mac path a numeric key
+      that is not found is retried as a 1-based index, so Add refuses a
+      new numeric key no larger than Count with error 457.
+    * Tests: 197 checks. The Mac path was exercised on Windows with
+      UseScriptingDictionaryIfAvailable = False, never on a Mac.
+
+v1.4.5 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.4.4 - 26-09-24
+    * House documentation added: banner in the standard format (Library
+      line, Author, License, Dependencies, Change Log) and every procedure
+      block rewritten in the standard format (Sub/Function/Property,
+      Purpose, Parameters, Returns, Usage). Rubberduck annotations,
+      attributes and #If Mac blocks left where they were. No code changed.
+
+v1.4.3 - 23-09-12
+    * Upstream VBA-Dictionary release as vendored (earlier banner noted
+      it as "with bug fixes and improvements").
+
+v1.0 - Original version (Tim Hall, VBA-Dictionary)

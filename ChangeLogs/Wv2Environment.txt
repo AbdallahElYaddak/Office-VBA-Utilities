@@ -1,0 +1,20 @@
+Wv2Environment - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.1 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.0 - 26-10-24
+    * Original code (tarboh, WebView2-For-Excel-VBA 7da8e24, class
+      Wv2Environment), vendored and documented in English; the
+      Japanese comments dropped and the Japanese text in code
+      translated.
+    * Init is a Function: False when it could not start. Its
+      failures are logged (LogIt, Tools_Log) instead of shown in a
+      MsgBox. With no user data folder it uses
+      Wv2DataFolder("Profile") instead of C:\Temp\VBA_WebView2.

@@ -1,0 +1,41 @@
+Tools_FileOpen - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 26-11-13
+    * Host: Any. The workbook procedures return Object and take App As
+      Object; without App they use the host's Excel or start one.
+    * Opener: a .csv opened with error 13 every time (App reached
+      CSVOpener's Formats); fixed. Extensions match in any case;
+      other files open through Tools_GoToLink's GoToLocation.
+    * CSVOpener reads UTF-8 by default (was code page 1252); new
+      Optional CodePage. Same separator detection on Mac; Formats may
+      name a column past the first line's; errors are logged and
+      return Nothing.
+    * The "Browse to this file" picker uses Tools_FileFolder's GetFile,
+      starts in the file's folder and accepts the same name with any
+      extension, so WdOpenAndAsk can re-pick a Word document.
+    * WdOpenAndAsk uses the host's Word when WD is left out.
+    * Removed: GetFolder (use Tools_FileFolder.SelectFolder), OpenFile
+      (use Tools_GoToLink.GoToLocation), MACAliasToPath and
+      MACPathToAlias (Private in Tools_FileFolder 4.0), the unused
+      module variables and the commented-out code.
+    Why: his "closer look" at Pending/Tools_FileOpen (26-10-23 to 26-11-13). He chose to
+    promote it host-neutral under its own name (option A) and to move the working Mac
+    helpers into Tools_FileFolder as Private (C). GetFolder and OpenFile were weaker
+    copies of SelectFolder and GoToLocation; manifest.json lists them as removed, not
+    renamed: SelectFolder's first argument is a title and it returns a trailing
+    separator, so rewritten calls would behave differently. The 1.0 error 13: Opener
+    called CSVOpener(FName, , App), one comma short, so App reached Formats and LBound
+    on an object raised 13 - measured under the Excel harness, so WdOpenAndAsk could
+    never re-pick a Word document. Measured under the harnesses (Excel and Word 16.0,
+    26-11-13): Excel host 39 checks pass (UTF-8 and CodePage 1252, LF-only lines,
+    Formats past the first line, missing file); Word host 15 checks pass (a hidden Excel
+    started and quit, WdOpenAndAsk in the host Word); every Mac branch forced on
+    compiles on Windows. Not run on a Mac; the pickers are compile-only. 2.0
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was OpenerModule); house documentation added

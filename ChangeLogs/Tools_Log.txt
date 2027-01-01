@@ -1,0 +1,202 @@
+Tools_Log - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.1 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v3.0 - 26-12-26
+    * WriteLog leaves Err as it was after an llError line: a handler that logs and then
+      shows or raises Err.Description gives the real error (it was cleared). After INFO
+      and WARNING lines Err is clear, as before. WriteLog runs its own On Error, which
+      clears Err. 41 places in one project logged and then showed Err.Description, so
+      the message gave no reason. ERROR lines only: code under On Error Resume Next that
+      logs a WARNING and goes on would otherwise carry the old error to its next Err
+      test, or to its caller. Leaving an error handler clears Err whatever WriteLog
+      does, so a handler cannot leak it. Measured 26-12-26 (Word 16, hidden).
+
+v2.18 - 26-12-07
+    * ZipLog: new Optional MaxFiles (default LOG_SEND_COUNT, 5); 0 or
+      less zips every log file in the folder. Rotation already keeps only
+      the newest LOG_KEEP_COUNT (30), so a project that sends its logs
+      for feedback can send them all (a workbook and a template
+      which share one log folder).
+    * ZipLog's error line names Tools_Log.ZipLog; it said Zip.PrepareLogZip,
+      left over from the code it was moved from.
+
+v2.17 - 26-12-03
+    * A line that cannot be written to the file after the retry is counted (and printed
+      to the Immediate window); the next line that is written is followed by a WARNING
+      "N log line(s) could not be written to the file and are lost". By design
+      WriteToFile cannot log its own failure to the same file, so the gap is reported
+      once writing works again. Found in a review of the logging.
+
+v2.16 - 26-12-02
+    * Lines go to the file through kernel32 WriteFile, not Print #: a
+      crash or a killed host lost up to 512 bytes of the newest lines.
+      Flush only matters on Mac now.
+    * Each new log file starts with session rows (host, build, bitness,
+      Windows version, user, computer, date and decimal format).
+    * New SetLogSessionInfo: a project's line (who is signed in, where),
+      logged at once and repeated atop every later log file.
+    Why: a user's Word hung on 26-11-30 and was killed; the log stopped mid-line at
+    43,008 bytes (84 x 512), so the lines that would have named the hang were lost.
+    Measured 26-12-02 (Word 16.0.20326, under the harness), 10 lines then
+    TerminateProcess: Print # kept 7 (1,024 bytes), Print # with Close/Open per line
+    kept 10, WriteFile kept 10. Cost per line: Print # 9-16 us, WriteFile 14-24 us,
+    Close/Open 5,000-10,800 us (0.6 s on a 120-line ribbon draw). WriteFile survives a
+    crash or kill, not a power cut (no FlushFileBuffers). The session rows and
+    SetLogSessionInfo answer what a field log could not say: which Word, which Windows,
+    whose machine, which date format, who was signed in.
+
+v2.15 - 26-10-23
+    * New LogLap(Label), LogElapsed(Optional Label), EnableLogTimers,
+      DisableLogTimers. LogLap logs the seconds since the previous lap
+      ("" restarts the clock) - it was Tools_Boost's PrintTimer; LogElapsed
+      logs the seconds since its clock started ("" starts it) - it was
+      Tools_Xl_Cells' Timestamp. Both log "<seconds>: <Label>" through
+      WriteLog as INFO entries of Tools_Log (not as a library's, so
+      lsProjectOnly keeps them), follow SetLogDestination and the level
+      filter, keep Double clocks and survive midnight. Both are silent
+      until EnableLogTimers (it starts both clocks); DisableLogTimers
+      switches them off.
+    Why: his choice in the Tools_Xl_Cells closer look (26-10-23): one home for the
+    timers, in the logging module, so timings can reach the field logs; off by default
+    so a timer call left in shipped code writes nothing. 2.0
+
+v2.14 - 26-10-23
+    * New Enum LogSourceFilter (lsAll = 0, lsProjectOnly = 1),
+      SetLogSourceFilter and the constant LOG_SOURCE_FILTER (default 0,
+      all callers). With lsProjectOnly, INFO entries from library modules
+      are dropped - in every destination - while their WARNING and ERROR
+      entries are kept, since a project's failure often starts in a
+      library. The project's own entries follow LOG_LEVEL_FILTER as before.
+    * WriteLog: new Optional SourceIsLibrary (default False), after Flush.
+      Every VBA-Utilities LogIt passes SourceIsLibrary:=True from the
+      versions released with this one; those modules need Tools_Log 2.14
+      or later (an older one does not compile). Older library
+      modules still work with 2.14: their entries count as the project's.
+    * Header: v2.4 moved to this archive (the header keeps 10).
+
+v2.13 - 26-10-13
+    * WriteLog handles its own errors (the line and the error go to the
+      Immediate window): reached by name from other projects' modules, an
+      error inside it showed VBA's error box.
+    * Dependencies: ZipLog's by-name Tools_Zip calls may be answered by
+      another loaded add-in's copy (same code).
+
+v2.12 - 26-10-11
+    * LOG_DESTINATION is 2 (Both): until a project calls
+      SetLogDestination, entries go to the log file as well as the
+      Immediate window. It was 0 (the Immediate window only), so a
+      project that never called it wrote no log file at all.
+
+v2.11 - 26-10-10
+    * T2: ZipLog no longer opens a new CSV log, and runs the
+      rotation, because of a line logged while it zips - its own INFO
+      or error line, or Tools_Zip's. It closes the log as before,
+      then holds file lines in m_Pending (new m_Zipping) until it
+      returns; the next log file opened writes them after its header.
+      Result and signature unchanged. The Immediate window still gets
+      them at once when the destination includes it.
+    * T1 (first line of a session lost) checked: already fixed by
+      v2.4's m_Creating / m_Pending, no change.
+    * CreateLogFile clears m_Creating when it finds no log folder
+      at all; it left it set, so every later file line was held in
+      m_Pending and never written.
+
+v2.10 - 26-10-10
+    * Where entries go can be chosen at run time: new Public Enum
+      LogDestination (ldImmediate, ldFile, ldBoth) and SetLogDestination.
+      Until it is called, LOG_DESTINATION decides, as before (0 =
+      Immediate window). Switching to ldImmediate closes an open log file.
+
+v2.9 - 26-10-09
+    * The log folder can be chosen: CreateLogFile takes an optional
+      LogFolder, and the new SetLogFolder sets it for a project that
+      relies on the first WriteLog opening the log. SetLogFolder
+      closes a log already open elsewhere, so the next line goes to
+      the new folder; "" restores the default. The default is still
+      <project folder>\Logs\. ZipLog and the retention of old files
+      follow the chosen folder.
+
+v2.8 - 26-09-28
+    * ZipLog is a Function returning the archive's full path, "" when
+      nothing was zipped; a call statement "ZipLog" still works. It
+      zips again: the newest LOG_SEND_COUNT log files go into
+      %TEMP%\Log_<yy.mm.dd_hh.mm.ss>.zip - the name Tools_Zip 2.1's
+      CreateZipFile "Log" makes - through CreateZipFile and ZipFiles
+      called by name with Application.Run, so Tools_Log still compiles
+      without Tools_Zip. Without it ZipLog logs one INFO line and
+      returns "". The archive is made only when there are log files,
+      and "" is returned when CreateZipFile left no file. The
+      commented-out zip calls and the note that no archive is written
+      are gone.
+    * Dependencies: Tools_Zip listed as Optional, and taken off the
+      "no longer called" list.
+
+v2.7 - 26-09-27
+    * LogLevel members renamed llInfo, llWarning, llError. Error is
+      a VBA reserved word. No aliases are kept, so callers passing
+      Info, Warning or Error must change. Search for them: once the
+      member is gone, a bare Error is VBA's own Error function, and
+      "WriteLog Error, ..." still compiles, then fails at run time.
+      Repo modules are unaffected - they log through LogIt with
+      their own LOG_* numbers.
+    * ZipLog, the Usage examples and the WriteLog parameter note use
+      the new names.
+
+v2.6 - 26-09-27
+    * Default: log everything (LOG_LEVEL_FILTER 1, Info and up) to the
+      Immediate window (LOG_DESTINATION 0). The filter was 0, which
+      dropped every entry.
+
+v2.5 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.4 - 26-09-26
+    * Fixed: CreateLogFile re-entered itself when it had to create the
+      Logs folder with file logging on. CreateDir logged "Created
+      directory", WriteToFile found no file open and called
+      CreateLogFile again; the inner call opened the file, the outer
+      one then failed on it with error 55 and left it open, and every
+      later line was lost. CreateLogFile now refuses to re-enter
+      (m_Creating); lines logged while it runs are held in m_Pending
+      and written just after the header. Its error handler closes
+      the file it may have opened.
+
+v2.3 - 26-09-26
+    * Host: Any. The log folder comes from Tools_FileFolder's
+      GetProjectPath instead of ThisWorkbook.Path, which only
+      compiles in Excel; the separator from PthSep.
+    * One folder for every host, Logs\, instead of Word Log\.
+    * CSV columns: Date dd-mm-yyyy, Time hh:mm:ss.00, Project Name,
+      Application, Module Name, Sub Name, Log Level, Description.
+      Rows now fill Project Name (the project's file name) - they
+      had one column fewer than the header, so every value after
+      Time sat under the wrong heading - and add the date, the
+      host application, and the time as hh:mm:ss.00 instead of
+      Timer's seconds since midnight.
+    * Library line added; stale Dependencies entries kept, commented.
+
+v2.2 - 26-09-24
+    * Author line set to Abdallah Ali. No code changed.
+
+v2.1 - 26-09-24
+    * Procedure comment blocks rewritten in the standard format
+      (Sub/Function, Purpose, Parameters, Returns, Usage); added
+      the missing block on WriteToFile and the Flush parameter on
+      WriteLog and TryWriteToFile. No code changed.
+
+v2.0 - Nov 2025
+    * Added comprehensive Workbookation
+    * Refactored error handling (removed GoTo statements)
+    * Fixed KeepOnly to delete oldest files first
+    * Extracted helper functions for single responsibility
+    * Improved variable naming conventions
+    * Added proper error handling throughout
+
+v1.0 - Original version

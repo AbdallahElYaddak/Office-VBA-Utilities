@@ -1,0 +1,36 @@
+Tools_PloneTus - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.3 - 26-12-26
+    * DoTusUpload reports the real error of a failed upload; closing the
+      file cleared it first, and the result said "Unhandled error 0"
+
+v2.2 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.1 - 26-10-24
+    * The result carries resource_url, the File's URL from the
+      Location header of the last PATCH (Tools_Plone's
+      PloneUploadFile read it, but it was never set)
+
+v2.0 - 26-10-24
+    * Renamed from one project's API_Plone_TUS into the library: UploadAPIFile_TUS ->
+      PloneTusUpload, UpdateAPIFile_TUS -> PloneTusReplace
+    * URL, user and password are required: the fallback to one project's ProjectURLStr /
+      LoginEmailStr / UserPasswordStr is gone
+    * Logs through LogIt (NO_TOOLS_LOG) instead of calling WriteLog
+
+v1.1 - 26-10-10
+    * Calls follow the VBA-Utilities update: Tools_Log's LogLevel
+      names are llInfo / llWarning / llError (were Info / Warning /
+      Error)
+    * Header: Author, Platforms and Change Log added; Dependencies
+      name the modules the code uses
+
+v1.0 - Nov 2025
+    * Original version

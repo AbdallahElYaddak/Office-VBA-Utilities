@@ -1,0 +1,237 @@
+frmMsgBox - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.4 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v3.3 - 26-12-24
+    * Lines no longer print over each other in a tall box whose
+      message array ends in empty lines.
+    * A box that would be taller than two thirds of the screen widens
+      to its longest line, up to a third of the screen's width.
+    * A box still taller than the screen keeps its header and buttons in
+      view: its lines go into a frame with a scroll bar, which Page
+      Up and Page Down also move. The OK button used to fall below
+      the screen.
+    Why: a Minutes approval box (26-12-24) printed two of its lines over others and
+    ended below a 1080-pixel screen. Its message array ended in six empty lines; each
+    one hidden by HideControlAndAdjust moved every control lower than the form's
+    design-time Height + Top up by 11.75 pt. An empty line is now only hidden, and
+    HideControlAndAdjust, GetAbsoluteTop and GetParentControls are gone.
+
+v3.2 - 26-12-18
+    * A box shown while another application is in front brings itself in front
+      (BringBoxForward, from UserForm_Activate); it used to open behind that window,
+      unseen, with the host's window disabled under it. Why: one project (18 Dec 2026)
+      showed "This document could not be opened" during an app-link click while the
+      browser held the foreground. The box never showed, Word's X did nothing (a modal
+      form disables its owner window), and later clicks were dropped as repeats.
+      Measured in a COM-started visible Word with Notepad in front: the box opened
+      behind Notepad. Its position was right; only the z-order was wrong.
+
+v3.1 - 26-12-11
+    * Icons are back: MsgType's icon at the top left, and one per
+      line from Images or an <img> tag (SVGs from UserFormStyler's
+      IconFolder, with WEBBROWSER = 1). A box with no icon moves its
+      lines to the left margin.
+    * Two lines naming the same icon each show it (each line has its own imgLine#
+      control). Why: SetupIcon, GetIconControl and LoadCustomImage had been commented
+      out in the library copy since before 2.4, so one project lost its per-line icons
+      when it took the library copy on 26-10-22 (2.1 -> 2.6); the upload results box
+      showed no Save, Checked or Person icons. The old LoadCustomImage read the add-in's
+      own ImagesPath / GetImagesPath; the folder now comes from
+      UserFormStyler.IconFolder, which the project's ConfigureFormStyler hook sets, so
+      the library names no project code. SVGs are switched by WEBBROWSER, the switch
+      UserFormStyler and CtrlEvent already read. The old code named each icon control
+      after its picture ("imgPerson"), so a second line asking for the same icon moved
+      the first one instead of getting its own.
+    * SVG icons are trimmed to the image (CtrlEvent.LoadSVG TrimToo), with no white line
+      above them. Why: loaded as the old LoadCustomImage did (TrimToo False), a
+      one-pixel white row showed at the top of 5 of 6 SVG icons; with TrimToo True, as
+      UserFormStyler loads its header icons, none did (Word 16, under the harness,
+      screenshots by PrintWindow, runs 4 and 6). The control then sits on whole pixels
+      (22.5 x 22.5 pt at 96 dpi instead of 23 x 23); why the trim changes the size of a
+      square SVG was not worked out, and other display scalings were not tried.
+
+v3.0 - 26-12-04
+    * Display returns "Error" when the box could not be shown (an error inside Display,
+      logged at ERROR); it returned "", the same as Escape or X, so a caller could not
+      tell the two apart. Why: one project's upload results box (Docs_Upload
+      DisplayMsgbox) took a failed box for OK and closed the document with no results
+      shown. Display's own handler clears Err, so the caller's Err check never saw the
+      failure (Word 16, under the harness, Row 12). Major: a caller that tests for "" to
+      catch a failed box must test for "Error" (manifest.json breaking note).
+
+v2.12 - 26-12-04
+    * ClickedButton logs an error (WARNING, with the button's caption)
+      before closing the box; its handler was also the normal exit and
+      logged nothing.
+    * SetupLabels logs, once per box, how many message lines failed to set up (caption,
+      link, hidden text) and the first error; it ran under On Error Resume Next with no
+      log, so a line could show blank or unlinked with nothing in the log. Found in a
+      review of the logging.
+
+v2.11 - 26-12-03
+    * A box with OnClose whose countdown ends under another modal form closes, and runs
+      OnClose, once that form closes; it used to log error 402 and stay up until
+      clicked. Made in one project and brought into the library with 2.12.
+
+v2.10 - 26-11-27
+    * New optional OnClose: Display returns at once and the box runs that Public Sub
+      with the result when it closes; its countdown runs on a SafeTimer. Why:
+      frmMsgBox's auto-close showed the box modeless but kept the caller in
+      HandleAutoCloseTimer's Sleep/DoEvents loop until the box closed. In one project,
+      ProjectSelected (a ribbon callback) then waited up to the whole countdown for a
+      "project was selected" notice. The box is a fresh New frmMsgBox, so several can be
+      up at once; it runs OnClose (Application.Run Macro, Result, ClickedIndex) and then
+      unloads itself. X on such a box runs it and lets QueryClose's own close unload it
+      (an Unload inside QueryClose is cancelled by its Cancel = True; lab run 4 found
+      that leak).
+    * Ticking or unticking the checkbox stops the countdown; the box then
+      stays until a button, Escape or X closes it. Asked for by Abdallah,
+      26-11-27: a ticked "Don't show again" was lost when the box timed out.
+    * A box that times out returns "|NeverShowAgain" when its (untouched)
+      checkbox is ticked, instead of "". The checkbox starts unticked, so
+      in practice a timeout still returns "".
+    * The countdown survives midnight (Timer restarting at 0).
+    * With a modal form open, a box with OnClose shows modal (its caller waits) instead
+      of not at all. Why: VBA refuses a modeless Show while a modal form is open (error
+      401, "Can't show non-modal form when modal form is displayed"). Measured in the
+      lab (case M, a box shown from inside a modal box): without the fallback Display
+      returned in 0.3 s, no box showed, OnClose never ran and a hidden box stayed
+      loaded; with it the box showed modal, timed out after 2.3 s and ran OnClose. In
+      one project, frmSaveLoc (modal) can reach ProjectSelected's box through
+      RefreshRibbon. The countdown still runs: SafeTimer ticks while the modal form is
+      up. Word's Application.OnTime did not run while a modal box was open (nothing
+      within 180 s), so the lab drives case M with a SafeTimer.
+    * Tested under the Word harness in a copy of one project: Debug > Compile clean;
+      OnClose with a click, a timeout, a tick then a click, two boxes at once, X, ten
+      boxes in a row (none left loaded), from inside a modal box, and the waiting path
+      untouched and ticked (still up after its 2 s countdown, then "Ok|NeverShowAgain").
+      A box with no checkbox returns plain "Ok" (an earlier 2.10 draft gave it
+      "|NeverShowAgain": an If whose condition fails under On Error Resume Next runs its
+      Then branch).
+
+v2.9 - 26-10-27
+    * The project's header band is back (logo, application and project name):
+      UserForm_Initialize calls FormatUserForm again, and Display calls it once more
+      after FitFormWidth so the band takes a wider form's width. Why: the library's copy
+      came from a client workbook (26-09-25) with FormatUserForm commented out and only
+      CenterUserForm left. One project's own copy (2.1) still called FormatUserForm;
+      when it took the library's 2.6 (26-10-22) every message box there lost its header,
+      in the field from then on. Since UserFormStyler 1.9 a project with no
+      ConfigureFormStyler hook gets no band, so a project like that one sees no change
+      beyond the styler's font and centering. The second call is a repeat
+      FormatUserForm: it only lays the band's labels and line out again at the current
+      InsideWidth (UpdateLabels). Layout tested under the harness in a copy of one
+      project
+
+v2.8 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.7 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.6 - 26-10-20
+    * The link / image / hidden tag Consts As String.
+
+v2.5 - 26-10-19
+    * Compiles in a project that holds only the library: Sleep is declared in the form
+      (the project no longer supplies it). Back in Modules/ from Pending/. Why:
+      HandleAutoCloseTimer calls Sleep, and the library declares it only Private
+      (frmProgressBar, Tools_Zip). Measured in Word under the harness: 2.4 fails Debug >
+      Compile (the VBE opens on frmMsgBox (Code)); the same form with only the Declare
+      added compiles.
+    * Display(..., DefaultButton, CancelButton, ClickedIndex): choose
+      the default and cancel buttons; ClickedIndex returns the
+      1-based index clicked (0 = none).
+    * The default button has the focus (focus rectangle). Escape and the close button (X) press
+      the cancel button - CancelButton, else Cancel / Close / No - or close with "" when there
+      is none (X used to unload the form with no result). A bold caption for the default was
+      tried and dropped (26-10-20, his hand test: the focus rectangle is enough). On the way:
+      through Font.Bold, bolding one dynamic button bolded every one, and False afterwards did
+      not stick; FontBold works per button (measured in Word). With no cancel button, Escape
+      goes to btnEscape, a Cancel button off the left edge: a form's KeyDown never sees Escape
+      while a button has the focus.
+    * Captions wrap inside 150pt and show in full; the form widens up
+      to 480pt inside for the buttons, then wraps them onto more rows, and
+      fits its height to what it shows (InsideHeight).
+      A button's AutoSize does not wrap, so captions are measured on a
+      label in the button's font; the button is the caption's height
+      plus 10pt, at least 30pt. The 480pt cap is on InsideWidth, the
+      room the buttons have: three 150pt buttons need 474pt, and a cap
+      on the outer Width (468 inside) would have put them on two rows.
+    * Shortcut keys: "&" in a caption (alone or with Alt; "&&" is a
+      plain "&"), automatic letters for the rest (none for OK and
+      Cancel; the checkbox after the buttons, "Don't show again" D);
+      a letter asked for twice is logged and the later button
+      gets another. Display returns the caption without "&".
+      Public ShortcutKey, called by ButtonsEvents 2.3 and by the
+      checkbox's own key events (the form hooks its one checkbox with
+      WithEvents mCheckbox, so ButtonsEvents needs no CheckBox).
+      The automatic letters follow Windows' message box (Yes Y, No N,
+      Abort A, Retry R, Ignore I, Try Again T, Continue C; OK and Cancel
+      none, since Enter and Escape press them), then Microsoft's access
+      key advice: first letter of a word, then a consonant, then a vowel.
+      A letter written twice was to be a Debug.Assert as well; left out
+      until it is measured whether an assert stops a user's run of a
+      locked add-in.
+    * Labels are sized to InsideWidth (were Width, under the border).
+    * Default Title is the application's name (was "Records Manager").
+    * LogIt calls WriteLog directly (NO_TOOLS_LOG = 1 without
+      Tools_Log), not through Application.Run; no On Error fallback.
+      In the form his rule of 26-10-20 fixes for every module (vba-office
+      skill, "Logging: NO_TOOLS_LOG, never DEBUG_MODE"):
+      #If NO_TOOLS_LOG Then Debug.Print ... #Else WriteLog ... #End If.
+    * The commented-out UserForm_KeyDown / KeyPress are gone.
+
+v2.4 - 26-09-27
+    * NewMsgBoxStyle members renamed with an Icon suffix (UserForm_MsgBox
+      2.3): msgType defaults to SuccessIcon; the Usage examples and the
+      commented-out SetupIcon / GetIconControl use the new names.
+    * Moved to Pending/ (26-09-27): fails Debug > Compile in an Excel
+      project holding the whole library; cause not yet looked into.
+
+v2.3 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError). No code changed.
+
+v2.2 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+
+v2.1 - 26-09-24
+    * Banner rewritten in the house format (Module, Library, Author,
+      Module Variables); Dependencies brought up to date with the
+      code (ButtonsEvents, UserForm_MsgBox, UserFormStyler, Tools_Log,
+      Tools_Arrays, Tools_GoToLink, Sleep supplied by the project;
+      Tools_Colors, UserForm_HideXButton and Global_Functions dropped).
+      Every procedure's block rewritten with Usage, the missing
+      parameters described, AddCheckbox and ConfigureLabelAsHidden
+      given one. No code changed.
+
+v2.0 - November 2025
+    * Added comprehensive module documentation
+    * Replaced magic numbers with named constants
+    * Split Display function into focused sub-procedures
+    * Added proper error handling throughout
+    * Removed dead/commented-out code
+    * Improved variable naming for clarity
+    * Separated auto-close timer logic
+    * Added input validation
+    * Added explicit type declarations
+
+v1.0 - Original version

@@ -1,0 +1,46 @@
+Tools_VbaTrust - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.0 - 26-11-23
+    * Original version: a rewrite of Pending's AutoEnableProgramaticallyAccessToVBA.bas
+      (Module1.test and DeleteVBS, set aside 26-09-27). That macro wrote AccessVBOM = 1
+      without asking, through a .vbs that saved and closed Excel's active workbook, quit
+      Excel and reopened the file; run from Word it still drove Excel. Closer look
+      26-11-23. No manifest alias: its module name, Module1, would match unrelated
+      modules.
+    * IsVBProjectTrusted: live check (Application.VBE.VBProjects.Count).
+      VBProjectTrustSetting: the registry value as VbaTrustState (vtNotSet,
+      vtOff, vtOn, vtPolicyOff, vtPolicyOn), the Group Policy value first.
+      Excel, Word, PowerPoint and MS Project keys.
+    * EnableVBProjectTrust(Ask = True): returns True at once when this
+      application is already trusted; refuses when policy sets the option
+      off. Otherwise asks (Yes/No, No the default) and starts a hidden
+      helper - cmd.exe looping on tasklist until no copy of the
+      application runs for this user, then reg add AccessVBOM = 1 - so the
+      option is on from the next start. Nothing is restarted or closed.
+      Why not a direct write: measured 26-11-23 (by the user, Excel 16
+      started over COM under the harness), a running Excel does not see a
+      change to AccessVBOM, and when it exits it writes back the value it
+      started with (1 before Quit, 0 0.3 s after the process exited), so
+      the first version's SetReg was undone and the next Excel started
+      untrusted.
+    * Mac: the option is com.microsoft.office VBAObjectModelIsTrusted
+      (Microsoft Learn, "Set preferences for macro security in Office for
+      Mac", 16.21 and later), which sandboxed VBA cannot read or write:
+      VBProjectTrustSetting gives vtNotSet, EnableVBProjectTrust says so
+      and returns False. Not run on a Mac.
+    * Tested under the Excel and Word harnesses, Office 16.0 build 20326: Debug >
+      Compile clean in both; 29 of 29 checks pass in each, the real AccessVBOM
+      unchanged, among them the helper on a scratch key with a dummy program (waits
+      while it runs, writes 1 about 2-3 s after it exits, then ends). End-to-end off ->
+      on, run by the user (Run-OffToOn.ps1, hidden Excel and Word over COM under the
+      harnesses, 0 dialogs): started with AccessVBOM = 0, EnableVBProjectTrust(False)
+      True, the helper waiting and nothing written while the application ran; AccessVBOM
+      = 1 0.5 s (Excel) / 1.5 s (Word) after it exited, no helper left; the next start
+      trusted, Enable True without a helper. Word behaves like Excel. Not tested: the
+      Ask:=True boxes, an application started and closed by hand, PowerPoint, Project, a
+      Mac.

@@ -1,0 +1,293 @@
+Tools_FileFolder - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.5 - 27-01-01
+    * Mac: GetFile's and SelectFolder's pickers are new code (the AppleScript
+      ran on a Mac; not yet tried inside Mac Office). The title shows as the prompt, a start folder that does not
+      exist means the desktop, and an error other than Cancel is logged.
+    * MACPathToAlias removed (Private, no longer used).
+    Why: the earlier pickers followed examples published without a license.
+    The new ones are written from Apple's AppleScript Language Guide.
+    Measured: the scripts compiled and gave the right paths on macOS 26.7,
+    with plain answers, Cancel and another error, and the three dialogs opened.
+    The VBA compiled in Excel with the Mac branches forced on and a stand-in
+    for MacScript. Microsoft lists MacScript as deprecated; its successor,
+    AppleScriptTask, needs a script file on each user's Mac.
+
+v4.4 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v4.3 - 26-12-26
+    * IsWritable returns False for a folder it cannot write to; it
+      raised an error to its caller instead.
+
+v4.2 - 26-11-17
+    * New FindInFolder: files and/or folders under a folder whose name
+      matches a pattern (* and ? wildcards), recursively.
+    * New GetFileSize (bytes, -1 when there is no such file),
+      FormatFileSize ("1.25 MB") and GetTempFilePath (a free,
+      time-stamped path under %TEMP%).
+    Why: the closer look at Pending/FileFolderModule (a commented-out
+    file/folder module of 22-04-24 from Modules.xlsb). Of its 28
+    procedures these were the four jobs the library did not do; the
+    owner chose on 26-11-17 to bring all four in, rewritten. FindInFolder
+    replaces FindFile and SearchInDirectory (FSO walks; SearchInDirectory
+    read item 1 of an empty collection) and is built on ListFolder, with
+    wildcards instead of the exact / "contains" switch. GetTempFilePath
+    replaces GetTempFileName: that name is a Windows API function some
+    projects declare, the old code formatted Time (so the date part was
+    always 99-12-30), and the path is now checked to be free.
+    FormatFileSize was Private there; it returns "" for a negative or
+    non-numeric size instead of formatting it. The old GetFiles and
+    GetFiles2 (cmd /c dir) were not brought in: GetFolderContents and
+    ListFolder do that in-process, with Unicode names and long paths.
+
+v4.1 - 26-11-17
+    * FolderToGhost on an empty Src creates the empty Dest and stops; it
+      raised an error from FileToGhost "".
+    * ConvertMappedDriveToUNC's and FolderToGhost's comment blocks
+      corrected (no LogError call; IsFolder from Tools_FileSystem).
+    Why: found in the closer look at Pending/Tools_FileFolder (the
+    Modules.xlsb 3.0 copy, recorded as older in the same pass). For an
+    empty folder GetFolderContents returns Tools_Arrays.CollToArr's
+    one-element array (""), so FolderToGhost called FileToGhost "" and
+    FSO's CreateTextFile raised an error to the caller. The Modules.xlsb
+    copy failed there too, differently: ArrModule's CollToArr returned an
+    unallocated array and UBound raised error 9. ConvertMappedDriveToUNC
+    has logged through LogIt since v3.4, but its block still said the
+    handler calls LogError; FolderToGhost's block had a garbled sentence.
+
+v4.0 - 26-11-13
+    * MACPathToAlias and MACAliasToPath are Private (were Public), so they
+      no longer clash with another module's copy. Both now convert
+      through MacScript (they returned their input); MACAliasToPath
+      leaves a POSIX path alone.
+    * MACFileFormat lists the Mac types of every FileType flag set (it
+      returned ""), so GetFileMAC filters by type.
+    Why: his choice in the Tools_FileOpen review (26-11-13): the working MacScript
+    versions came from Pending/Tools_FileOpen 1.0 (OpenerModule), whose Public copies
+    clashed with these on Mac ("Ambiguous name" for a bare call from a third module).
+    Private removes the clash for any copy; manifest.json lists both as removed. They
+    exist on Mac only (#If Mac), so no Windows caller is affected. MACFileFormat no
+    longer stops at the first flag (the OpenerModule copy used ElseIf) and covers
+    ExcelAndCSVFiles and TxtFiles. Measured under the Excel harness with every #If Mac
+    branch forced on (26-11-13): compiles on Windows; MACFileFormat's lists checked; the
+    path helpers fall back to their input when MacScript fails. Control: 3.18 plus
+    another Public copy and a bare call failed to compile, 4.0 compiled. Not run on a
+    Mac. 2.0
+
+v3.18 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v3.17 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v3.16 - 26-10-21
+    * ReadFromText moved here from Tools_Utilities 3.6
+
+v3.15 - 26-10-20
+    * Types spelled out: CopyAll's Srcs and Destins As Variant (arrays or
+      a Range's values), GetDomain's Const n As Long.
+
+v3.14 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v3.13 - 26-10-15
+    * GetFileExtension and GetFileName's Extension return "" for a name
+      with no extension. The FSO branch prefixed GetExtensionName's
+      result with "." unconditionally, so "C:\a\README" gave "."; the
+      non-FSO branch already returned "". Callers that append the
+      extension (CtrlEvent's temp path, GetAValidFileName) no longer
+      build names ending in ".", and Docs_Template.SaveForUpload's
+      "no extension" fallback can now be reached.
+    * GetFileName's path is the parent folder for a name with no
+      extension too. Through FSO it was the whole path - unreachable
+      while Extension was never "", but the fix above would have made
+      GetAValidFileName("C:\out\Report") build "C:\out\Report\Report".
+    * Without FSO (Mac, or FSO not creatable), GetFileName and
+      GetFileExtension now give what the FSO branch gives:
+      - path has no trailing separator ("C:\a", not "C:\a\"; a root
+        keeps it, "C:\"), and is "" for a bare name, where GetParentDir
+        returned the name itself. GetAValidFileName adds PthSep after
+        path, so it built "C:\a\\Report".
+      - KeepExtension:=False removes only the final extension, from the
+        last "." as GetBaseName does; Replace removed it everywhere
+        ("a.txt.txt" gave "a"), and "file." kept its dot.
+      - "file." has no extension; it gave ".".
+      - An empty Pth clears Extension and path, which it left as the
+        caller passed them.
+
+v3.12 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+    * Notify's description corrected: only a callback that cannot be run
+      is dropped; an error inside one shows VBA's error box, so callbacks
+      handle their own errors.
+
+v3.11 - 26-10-12
+    * Progress callbacks: GetFolderContents and FolderToGhost take an
+      Optional OnProgress, the name of a procedure in the calling
+      project, called through Application.Run (new private Notify) with
+      (Done, Total, Item) - after each folder is listed (Total = 0, not
+      known yet) and after each entry FolderToGhost creates. A Function
+      returning True stops the walk or the copy. The module still needs
+      nothing from the project; a failing callback is logged once and
+      dropped. CollectContents is now a Function (True = stopped).
+
+v3.10 - 26-10-11
+    * GetFolderContents walks the tree through Tools_FileSystem.ListFolder
+      (FindFirstFileW) instead of FSO's Files / SubFolders: names outside
+      the ANSI code page stay intact, paths over 259 characters are
+      returned, and the walk is faster. Same order as before - each
+      folder's files, then each subfolder followed by its contents - and
+      the same arguments. Junctions and symbolic links are listed but no
+      longer walked into, so a link to its own ancestor cannot loop.
+      The walk itself moved to a new private CollectContents, so the
+      collection becomes an array once instead of once per folder.
+    * FileToGhost creates the file through FSO.CreateTextFile instead
+      of VBA's Open, which converted the name to ANSI and mangled or
+      rejected a non-ANSI one - FolderToGhost (demo copies) failed on
+      such names.
+
+v3.9 - 26-10-10
+    * F1: CreateDir restores its error handler after the On Error
+      Resume Next around the parent-folder attempts. The rest of the
+      procedure ran without one, so a CreateFolder that failed was
+      ignored and the path was returned - and "Created directory"
+      logged - for a folder that did not exist. It now logs the error
+      and returns "", as its other failures do. Success returns the
+      same path as before.
+
+v3.8 - 26-10-08
+    * CreateDir: the loop that retries creating the parent folder ran
+      under On Error Resume Next and never cleared Err, so a single
+      failure (a missing grandparent, no permission) looped forever.
+      Err is cleared before each attempt and the loop stops after
+      CREATE_PARENT_TRIES (3) attempts; the recursive parent creation
+      further down then takes over. One attempt on success, as before.
+
+v3.7 - 26-09-27
+    * SearchType: esFolders = 2. It shared the value 1 with esFiles,
+      so GetFolderContents listed files and folders for either.
+    * CopyFile passes dFile to MoveFile / CopyFile instead of calling
+      GetAValidFileName a second time on a name it had just freed.
+    * CopyAll rewritten:
+        - From a string array, folders were never copied or moved:
+          Srcs(i).Value raises 424 on a String, and On Error Resume
+          Next swallowed it. Sources are read with CStr(Srcs(i)),
+          which takes an array element or a Range cell alike.
+        - The merge test put the destination in front of a path
+          that already held it, so it never found an existing
+          folder: a copy overwrote clashing files instead of
+          merging with "(n)" names, and a move failed silently. It
+          now tests the real target and merges into it.
+        - A failure is logged and skips only that source /
+          destination pair, instead of On Error Resume Next over
+          the whole run; a missing source is logged as a warning.
+        - No doubled separator on file targets.
+    * Merge helpers, reached for the first time by the fixed CopyAll:
+        - ProcessFile put each file in the destination's parent:
+          GetAValidFileName(DestDir, FName) read "...\D\" as a file
+          named D. It now asks for DestDir & the file's name.
+        - MrgFoldersRnmFiles copied or moved a new subfolder to a
+          target ending in "\", which FSO takes for an existing
+          folder and raises 76 when it is not there yet.
+        - MrgFoldersRnmFiles in move mode left the emptied source
+          folder behind: DeleteFolder was given it with a trailing
+          "\" and failed, logged only as a warning.
+    * GetFolderContents: esFiles walks subfolders too - it listed the
+      top level only, since the walk sat inside the folders branch
+      (hidden while esFiles and esFolders were both 1). New Optional
+      Levels (last argument, default 0 = all levels; 1 = the folder
+      itself only) limits the depth for every SearchType.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError).
+
+v3.6 - 26-09-27
+    * FolderToGhost calls Tools_FileSystem.IsFolder qualified. A project
+      with its own Public IsFolder (a client workbook's)
+      made the unqualified call ambiguous, and the project did not compile.
+
+v3.5 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v3.4 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+    * ConvertMappedDriveToUNC logged through LogError, which the
+      project had to supply; it uses LogIt too.
+
+v3.3 - 26-09-26
+    * Host: Any. GetProjectPath and GetProjectName added: the folder
+      and file name of the project running the code, read per host
+      through CallByName (ThisWorkbook, MacroContainer,
+      CurrentProject, ActivePresentation) so the module compiles in
+      Excel, Word, Access and PowerPoint. When there is no saved
+      file to ask (a new workbook, no presentation open) the path
+      falls back to %APPDATA%\VBA-Utilities, in every host.
+      GetFileWIN's default folder now comes from GetProjectPath.
+    * All 14 PthSep uses (11 lines) take the module's
+      PthSep constant: Access and PowerPoint have no PathSeparator.
+    * msoFileDialogFilePicker written as its value, 3, since Access
+      does not reference the Office library by default.
+
+v3.2 - 26-09-26
+    * Merged with the diverged v3.0 copy exported from Modules.xlsb:
+        - GetFileMAC: the full AppleScript picker (Ron de Bruin)
+          replaces the placeholder that returned an empty Collection.
+        - GetFileWIN: default folder read per host through CallByName
+          (ThisWorkbook / MacroContainer / ActivePresentation) instead
+          of ThisWorkbook.Path, which only compiles in Excel.
+        - GetFolder renamed GetFolderContents (same code), with
+          GetFolderContentsCount and FolderToGhost calling the new name.
+        - IsFileInFolder added.
+        - DeleteEmptyFolder: new Optional EmptySubfoldersCounts
+          (default True). True deletes a folder with no files anywhere
+          below it (IsFileInFolder); False only a truly empty one
+          (IsEmptyFolder), as before.
+        - CloseIfOpen made Public.
+        - FolderToGhost: trailing separators added to Src and Dest,
+          Dest created first, only the leading Src replaced (case-
+          insensitively), and Dest skipped when it lies inside Src.
+    * FileExists removed: Tools_FileSystem.FileExists (Unicode-safe)
+      replaces it, and IsFolder now comes from Tools_FileSystem too.
+    * Library line added to the banner.
+
+v3.1 - 26-09-24
+    * Documentation pass, no code changed: comment blocks added to
+      the 16 procedures that had none and Usage to the rest; the
+      IsEmptyFolder block corrected (it returns True for an EMPTY
+      folder); GetFileName's Extension and path outputs described.
+    * Banner: Author corrected, Usage and Module Variables added,
+      Dependencies updated to the modules actually called.
+
+v3.0 - Nov 2025 - Critical improvements applied
+    * Added comprehensive error handling
+    * Added resource cleanup
+    * Added input validation
+    * Improved logging
+
+v2.0 - Platform compatibility improvements
+
+v1.0 - Original version

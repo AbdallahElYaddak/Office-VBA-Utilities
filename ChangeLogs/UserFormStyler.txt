@@ -1,0 +1,211 @@
+UserFormStyler - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.20 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v1.19 - 26-12-24
+    * New MaxFormHeight and MaxFormWidth: the tallest and the widest
+      the attached form can be and still fit the host window's screen.
+      Why: frmMsgBox 3.3 needs both to keep a long box on the screen.
+
+v1.18 - 26-12-24
+    * New LineColor: the header line's own colour, whatever PClr or
+      ProjectColor is. Not set, the line takes the project colour.
+    * New ProjectNameAlign: project name left, centred or right on the
+      form's width, never over the logo. Not set, left as before.
+
+v1.17 - 26-12-24
+    * New BodyFontSize: the standard size of a form's text, 10 points.
+    * FormatUserForm takes StandardSize (optional, last): True gives every
+      control that size at set-up. Left out, forms keep their own sizes.
+
+v1.16 - 26-12-18
+    * The help icon's link opens here: Evs is WithEvents and Evs_OpenLink calls
+      Tools_GoToLink's GoToLocation (WEBBROWSER), replacing the project's
+      CtrlEventOpenLink hook that CtrlEvent 5.0 no longer calls. Needs CtrlEvents 3.0
+      and Tools_GoToLink. Why: the help icon's CtrlEvent belongs to this class's own
+      CtrlEvents, so the OpenLink event is raised here and no form sees it. GoToLocation
+      opens a full URL as before. Measured (Excel 16): a click posted to the help icon's
+      browser window ended in GoToLocation's "Failed to open" box naming the icon's link
+      (a missing lab folder, on purpose), and the project's CtrlEventOpenLink was not
+      called. Control run 020935-linkPost-control, Evs_OpenLink renamed: no box.
+
+v1.15 - 26-12-07
+    * CenterUserForm also centers in pixels: after the points formula it reads the
+      host's window rectangle (new private HostWindow: Application.Hwnd, else
+      ActiveWindow.Hwnd, late-bound) and the form's own, and moves the form with
+      SetWindowPos to the centre of the host, kept inside the work area of the host's
+      screen (MonitorFromWindow, GetMonitorInfo). Application.Left/Top are wrong when
+      screens use different scaling: on a machine with a 125% screen left of the 100%
+      primary, Excel maximized on the primary read Left -291.5 pt, and the form opened
+      on the other screen. Measured 26-12-07 under the Excel harness: four forms of a
+      client workbook, Excel maximized on each of three screens and once not maximized,
+      form centre 0,0 px from Excel's centre in 13 of 13.
+
+v1.14 - 26-12-03
+    * TransparentColor, RemoveCloseButton, ResizableForm, ApplyRoundCorners,
+      HideTitleBar and CenterUserForm log a missing window handle or an error through
+      LogIt (WARNING, with the error number) instead of Debug.Print; FormatUserForm logs
+      its errors (its handler was empty, and the normal path fell into it).
+      ApplyRoundCorners' message named HideTitleBar. Found in a review of the logging.
+
+v1.13 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.12 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.11 - 26-10-20
+    * GetFormHandle's Const TempCaption As String.
+
+v1.10 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v1.9 - 26-10-19
+    * With nothing to show in the header (no logo or help icon, no PName, PClr, AppName,
+      ProjectName or ProjectColor), FormatUserForm adds no band: no shift, no labels -
+      no blank gap at the top. Before, the setup always shifted the controls down 56 pt
+      (no logo) and added the three labels, but filled them only when there was
+      something to show, so a form in a project without a ConfigureFormStyler hook that
+      only called FormStyler.FormatUserForm Me (frmInputBox in a lab file, 26-10-19)
+      opened with a large empty space at the top. The decision is made at setup: the
+      hook runs in Class_Initialize, before it, so what it sets counts. The test for
+      label content is the one that already decided whether UpdateLabels ran, so forms
+      that had a filled header (one project, whose hook sets AppName) are laid out as
+      before. A help icon alone also keeps the band: it sits at the top right and would
+      cover controls. FormBackColor alone does not. The title-bar colors, the Inter font
+      and the centering are unchanged, band or not.
+    * A later FormatUserForm call that brings label content, on a form
+      set up without a band, adds it then (new private AddHeader: LineTop,
+      ShiftControls, AddLabels; new mHasHeader) and centers the form
+      again. AddLabels sets the labels' font itself (new FORM_FONT,
+      "Inter"), since the setup's AllFonts has already run by then.
+
+v1.8 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+    * ConfigureFormStyler's parameter is typed As UserFormStyler: an
+      add-in's hook turns away other files' stylers (type mismatch, not
+      logged) - As Object let it style every file's forms. A hook with
+      other parameters is logged.
+    * The GetImagesPath fallback is gone (it could reach another add-in's,
+      and has nothing to type-check): set IconFolder.
+
+v1.7 - 26-10-13
+    * The header icons are back, behind #If WEBBROWSER: LoadIcon shows
+      LogoIcon (default "Logo") and, when FormatUserForm gets a help
+      topic, HelpIcon (default "HelpVideo"), from IconFolder or the
+      project's GetImagesPath. The help icon opens HelpBaseURL with the
+      topic - a number as <base>/index.html?context=<n>, with one slash
+      where the old code made two; anything else as <base>/<topic>; no
+      HelpBaseURL, no link. CleanName replaced by a private IconCtlName.
+    * FormBackColor restored (UserFormColor): paints the form and its
+      controls, and MultiPage pages through Tools_BitMapPicture's
+      SetPageBackColor when the project has it.
+    * New properties ProjectName, ProjectColor and AppName: what
+      FormatUserForm uses for a missing PName, PClr and AppName.
+    * Project hook: a new styler runs the project's ConfigureFormStyler,
+      so a project sets its look once for every form, library forms
+      included.
+    * The layout finds the logo by LogoIcon, not a fixed name.
+
+v1.6 - 26-10-13
+    * The header's first line is no longer a fixed name: FormatUserForm takes an
+      Optional AppName (last argument, so existing calls are unchanged), kept in the new
+      mAppName for the styler's later calls. With none given it reads "Custom Tools"
+      (DEFAULT_APP_NAME). A call giving only AppName also updates the labels.
+
+v1.5 - 26-10-10
+    * S3: SetWindowShape's hRgn is LongPtr under #If VBA7 and Long in
+      #Else.
+    * S3: UpdateLabels used xlDarkSlateGrey, which is defined nowhere in
+      the class or the library. It is Word's constant (XlRgbColor in
+      the Word type library), not Excel's: Excel has only
+      rgbDarkSlateGrey, so in Excel the class did not compile. Now the
+      class's own Private Const DARK_SLATE_GREY, same value (5197615).
+      The Host line no longer names it.
+    * 36: FormatUserForm with PName and/or PClr omitted no longer
+      fails on CStr/CLng of a missing argument (which the handler
+      swallowed, so the labels were never filled). UpdateLabels now
+      takes both as optional Variants and sets only what was given:
+      PName the project label's caption, PClr its color and the
+      line's; the layout is applied either way. With both omitted
+      FormatUserForm does not call UpdateLabels at all.
+    * 37: Without the logo the header uses the with-icon layout minus the icon. New
+      BandHeight: the icon's height, or with no icon the two labels and their gap (2 *
+      LabelHeight + LineHeight = 43). lbAppName sits at Left IconTop instead of 0,
+      AppNameTop is 5.75 instead of -5, and LineTop is 53 instead of 10, so the line
+      goes under the labels; the controls shift down by 56 instead of 13. With the icon
+      nothing changes. New constant LabelHeight (20) for the labels' height.
+    * 37: FormatUserForm given a Frm other than the attached one
+      attaches it (Attach) and sets it up; it used to keep working on
+      the first form.
+    * 37: ApplyRoundCorners prints "Could not find window handle" once
+      per attached form instead of on every call (mRoundMsgShown,
+      cleared by Attach).
+    * 38: Host is Any. Nothing Excel-only is left: no xl constants, no
+      Excel objects; CenterUserForm's Application.Left/Top/Width/
+      Height exist in Word and PowerPoint too.
+    * 39: The #Else (pre-VBA7) branch declares CreateRoundRectRgn,
+      GetWindowRect and SetWindowRgn, which it lacked, with Long for
+      LongPtr.
+
+v1.4 - 26-10-08
+    * FormatUserForm no longer stops when there is no logo icon. Its LoadIcon calls are
+      commented out, so reading the logo raised and the handler skipped ShiftControls,
+      the header labels, the fonts and the centring. The icon's height now counts as 0
+      when the collection has no logo, so LineTop is IconTop + IconTop; with the icon
+      the layout is unchanged.
+    * FormatUserForm sets a form up once. The setup used to rerun
+      whenever mImgIcons was empty - always, with no icons - so each
+      repeat call (frmSaveLoc gets more than one) shifted the controls
+      down and grew the form again, then failed on the duplicate
+      lbAppName. mSetUpFrm now records the form set up: a repeat call
+      for it only runs UpdateLabels; a newly attached form is set up.
+
+v1.3 - 26-09-28
+    * TransparentColor makes a color transparent again: the color-key
+      part, commented out here, is restored from the Office file's
+      copy. Clr (default the form's BackColor) goes through
+      FullColor, becomes the form's BackColor, the border is removed,
+      and SetLayeredWindowAttributes keys that color out.
+      Tools_Colors (FullColor) added to Dependencies.
+    * FormatUserForm's block carries a TODO: the project colors and title and the logo /
+      HelpVideo icons are to come back in a generic way. No code changed there.
+
+v1.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError). No code changed.
+
+v1.1 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+    * MODULE_NAME constant added; its one log call passed the
+      literal text "MODULE_NAME".
+
+v1.0 - 26-09-24
+    * Original code, now documented: banner and a comment block on
+      every procedure. No code changed.

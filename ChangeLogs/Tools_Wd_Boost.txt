@@ -1,0 +1,49 @@
+Tools_Wd_Boost - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.6 - 26-09-27
+    * Renamed from Tools_Boost_Word, per the Tools_<Host>_<Name>
+      naming rule. Still deprecated in favour of Tools_Boost.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError). No other code changed.
+
+v2.5 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.4 - 26-09-26
+    * Marked deprecated in favour of Tools_Boost. No code changed.
+
+v2.3 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+    * MODULE_NAME corrected to Tools_Boost_Word (it still read the
+      old name, Tools_WordBoost, in every log entry).
+
+v2.2 - 26-09-25
+    * Dependencies: Host set back to Word. No code changed.
+
+v2.1 - 26-09-24
+    * House documentation: banner Module name corrected to
+      Tools_Boost_Word (was Tools_WordBoost), Library line added,
+      Dependencies set to Tools_Log and Host: Any (AB_GlobalVars
+      was listed but is not used), Usage updated to the Wrd names,
+      App parameter described on WrdBoost, block titles renamed to
+      the real procedure names. No code changed.
+
+v2.0 - Nov 2025
+    * Added comprehensive module documentation
+    * Replaced On Error Resume Next with proper error handling
+    * Added error recovery that always restores UI state
+    * Added function documentation headers
+    * Removed unused variable (Fnd As Range)
+    * Added logging support
+    * Fixed typo in comments ("Falst" -> "False")
+
+v1.0 - Original version (23-06-16 23:59)

@@ -1,0 +1,123 @@
+Tools_DateTime - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.1 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v2.0 - 26-11-17
+    * GetDateFormat, GetDateValue, GetTime, TimeFormat and FormatPeriod
+      added from DatesModule (the Modules.xlsb archive's, Pending
+      Tools_Xl_Dates 1.0), which is deprecated (Modules/Deprecated) and
+      superseded by this module. His choice 26-11-17: merge them here
+      rather than promote a separate module, and make them host-neutral.
+    * GetDateFormat is UserForm_Calendar's (it reads the Windows short date
+      from the registry, so it works in Word too, where
+      Application.International's index numbers are Excel's), copied, with
+      a Mac branch (ShortDateFromFormat) that reads what Format$ writes for
+      "Short Date". UserForm_Calendar keeps its own copy, renamed
+      GetCalendarDateFormat (5.0): two Public GetDateFormat in one project
+      stop it compiling ("Ambiguous name detected", measured).
+    * GetDateValue takes the order from GetDateFormat, not Excel's
+      settings; accepts any separator; ignores a time after a space; raises
+      5 for anything else (was 9 or 13), and for a date that does not
+      exist (DateSerial rolled 31/02 over to 3 March).
+    * GetTime (was getTime): 12 AM is 0 and 12 PM 12 (were 12 and 24);
+      am/pm in any case (lower case was error 13: InStr found it under
+      Option Compare Text but Replace, binary by default, left it in); s
+      ByVal (TimeFormat's caller's text came back stripped); hours read
+      with Val, so "1.5" is 1.5 on every system (was 15 on a
+      comma-decimal one); an hour over 23 or a 12-hour time outside 1-12
+      raises 5.
+    * TimeFormat: whole minutes in a Long, so minutes carry (1.9999 h was
+      "1:60 AM"); hour 0 is "12 AM".
+    * FormatPeriod: rounds to whole seconds first (59.6 was "60 seconds");
+      the pieces are joined in one place (172800 was " and 2 days",
+      31622400 ", 1 day and 1 year"); plural unless the clock part is
+      exactly one unit (90 was "01:30 minute"); Norwegian joins with " og "
+      (it used " and"); the a-ring of Norwegian "year" written as ChrW$(229), so the source is
+      ASCII (cp1252 0xE5 imported as an Arabic letter under code page 1256,
+      measured on this PC); any Lang but 2 is English (others had no unit
+      names); RoundTo outside 0-4 raises 5 (was 9). New: SmallestUnit,
+      the smallest unit written, rounded half up (from Module2's
+      getTimeUntis, an earlier draft in the same archive, deleted).
+    * FormatPeriod(Start, Optional Finish, RoundTo, Lang, SmallestUnit):
+      with Finish it measures between two dates (from Module2's
+      TimeFormat / getTimeUntis, which took two dates). His choice
+      26-11-17: change the signature rather than add a separate function
+      or a last argument, so RoundTo moved from second to third and Lang
+      from third to fourth - breaking for DatesModule's callers, hence 2.0.
+      A call left as FormatPeriod(s, 2) raises 5 (2 is not a date) rather
+      than run wrong. Whole days and the times of day are counted apart:
+      DateDiff("s") overflows a Long past 68 years, and before 1900 a
+      Date's time is not its fraction. A start date alone (a Date, or text
+      IsDate reads that is not a number) measures to Now, as Module2's
+      TimeFormat did with one date (his choice 26-11-17).
+    * WeekOneStart, WeeksInYear and WeekNumber: a clean rewrite of
+      DatesModule's commented-out Year1StWeekStart and LastWeekNum, which
+      needed a project GetSetting and RndUp, compared English day names
+      (Format "DDD" = "Thu": a loop that never ends in another language)
+      and counted 53 weeks in 2025. The rules are VBA's FirstDay /
+      FirstWeek values, ISO 8601 by default; vbUseSystem reads the
+      system's. WeekNumber matched an independent ISO rule on every day
+      2000-2040, and DatePart for vbFirstJan1 and vbFirstFullWeek inside
+      each year's weeks (Excel and Word, 26-11-17). DatePart's own ISO
+      answer also matched on every day: the KB 200299 Monday bug did not
+      reproduce here.
+    * Tests (85 checks pass in Excel and Word; the 47 of them DatesModule 1.0 has an API for fail 29 there).
+
+v1.6 - 26-11-12
+    * NowUtc added: the current date and time in UTC, read with
+      GetSystemTime (no time zone or DST rule involved). A client
+      workbook's update stores its "Last update" stamp in UTC (his choice
+      26-11-12): the file-import path takes the export's time with
+      Tools_FileSystem.FileModifiedUtc, the web-import path this. Windows
+      only; raises 5 on Mac rather than return local time unnoticed.
+
+v1.5 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.4 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.3 - 26-10-21
+    * ParseDate (+ UnifySeparators) moved here from Tools_Utilities 3.6; its
+      format is matched case-insensitively as before (Frmt lowered; now ByVal)
+    * LogIt: logs through Tools_Log (ParseDate's warnings and errors)
+
+v1.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.1 - 26-09-25
+    * ANTIConvertToUtc renamed UtcToLocal and rewritten. It negated
+      the zone's Bias and DaylightBias and then called
+      TzSpecificLocalTimeToSystemTime (local -> UTC), which mirrors
+      the zone: the result was UTC -> local, not local -> UTC, and
+      an hour out around each daylight saving change, because the
+      mirrored zone judged DST against the wrong clock (5 of 52
+      hours wrong in a 2026 test in Egypt). It now calls
+      SystemTimeToTzSpecificLocalTime with the zone as it is: 52 of
+      52 right. The TzSpecificLocalTimeToSystemTime Declare is now
+      unused and kept for a future LocalToUtc.
+
+v1.0 - 26-09-25
+    * Original code documented: module banner and a comment block on
+      every procedure; the old '@ comments folded into them.
+    * Previously commented-out UTC / ISO 8601 code restored:
+      ANTIConvertToUtc, DateToIso, TimeFromTFormat,
+      ExtractTimezoneDiff, utc_DateToSystemTime, utc_SystemTimeToDate,
+      ParseIsoDatePart, ParseIsoTimePart, ParseTimezoneOffset,
+      ExtractSecondsValue and ExtractSecondsFromZulu, with the kernel32
+      Declares, the two utc_ Types and the constants they use.
+    * The three VBA7 (PtrSafe) Declares repaired: their parameter lists
+      had been lost; restored to match their non-VBA7 twins.
+    * Declarations moved above the first procedure (UnixMsToDate).

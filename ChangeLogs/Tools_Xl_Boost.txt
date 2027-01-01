@@ -1,0 +1,58 @@
+Tools_Xl_Boost - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.6 - 26-09-27
+    * Renamed from Tools_Boost_Excel, per the Tools_<Host>_<Name>
+      naming rule. Still deprecated in favour of Tools_Boost.
+    * Boost's code taken from a newer working copy, whose own v2.2 and v2.3 (26-09-24)
+      never reached the repo; the repo's banner and comment blocks are kept. What that
+      code changed:
+        - The dummy Find and Replace that reset SearchFormat run
+          over one cell (A1) instead of the whole sheet. With a
+          chart sheet active, .Cells raised 438 and the On Error
+          around it swallowed that, so the reset did not happen.
+        - With a chart sheet in front the reset uses the first
+          worksheet instead of being skipped; it is skipped only
+          when the workbook holds no worksheet at all.
+        - Removed Fnd, assigned and never read since v1.0.
+    * Correction to v2.0 below: "Replaced On Error Resume Next",
+      "error recovery that always restores UI state", "Added
+      logging support" and the "Falst" typo fix were never done;
+      its Fnd removal is done here, in v2.6.
+
+v2.5 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+    * Banner: Library line added; Dependencies corrected - the
+      code never used AB_GlobalVars or WriteLog.
+
+v2.4 - 26-09-26
+    * Marked deprecated in favour of Tools_Boost. No code changed.
+
+v2.3 - 26-09-24
+    * Author line set to Abdallah Ali. No code changed.
+
+v2.2 - 26-09-24
+    * Added comment blocks to Boost and PrintTimer. No code changed.
+
+v2.1 - 26-09-24
+    * EndAll now forces the unboost. It read
+      "Boost False, , , True", which sets IncludeCalc, not
+      ForceUnboost - so it decremented the counter by one and then
+      called End, leaving Excel frozen whenever the boost level was
+      above one.
+    * Added a header block to EndAll.
+
+v2.0 - Nov 2025
+    * Added comprehensive module documentation
+    * Replaced On Error Resume Next with proper error handling
+    * Added error recovery that always restores UI state
+    * Added function documentation headers
+    * Removed unused variable (Fnd As Range)
+    * Added logging support
+    * Fixed typo in comments ("Falst" -> "False")
+
+v1.0 - Original version (23-06-16 23:59)

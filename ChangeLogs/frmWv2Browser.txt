@@ -1,0 +1,120 @@
+frmWv2Browser - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 27-01-01
+    * Configure: new optional CloseMessage, the web message that closes the window.
+      Default "": no message does; it was always one fixed message.
+
+v1.11 - 26-12-26
+    * Configure: optional CloseKeys (default False). True: Ctrl+W,
+      Ctrl+Shift+W and Ctrl+F4 in the page close the window (no tab bar).
+    * Configure: optional AskUnsaved (default False). True: a close by key, by the
+      page's close message, X or Alt+F4 first asks "Close without saving?" when text was
+      typed in the page (RequestClose).
+
+v1.10 - 26-12-22
+    * The wait for the first page sleeps 1 ms on every pass; it kept a
+      CPU core busy.
+
+v1.9 - 26-12-17
+    * With ExternalLinks and no tab bar the browser gets NewWindowMode 0
+      before Init (needs Wv2Browser 1.3): the form takes the first tab's
+      new windows itself, so the hidden spare pane, one more WebView2
+      process for as long as the window was open, was never used.
+
+v1.8 - 26-12-11
+    * RevealForm logs one line when the window comes on-screen: the
+      seconds since it started loading, where it was placed (under the
+      anchor control, sized to the monitor, or centred at its designed
+      size, with the reason when an anchor was given but not usable)
+      and the first page. Until now a pane that opened left no line.
+
+v1.7 - 26-12-11
+    * Configure: optional ExternalLinks (default False). True: a web page
+      on another host than the first page's opens in the default
+      browser; a new window from the first tab opens in that tab when on
+      the site (needs Wv2Pane 1.7). New OnPaneNewWindowRequested.
+
+v1.6 - 26-12-07
+    * A first page that fails while a newer navigation is under way
+      (Wv2Pane.NewerNavPending; needs Wv2Pane 1.6) is waited past,
+      whatever its status: a site's "/" no longer ends in "The page could
+      not be loaded" (status 9 when its script moves on).
+    Why: the form waited past status 14 only, so a page its own script replaced (status
+    9) ended in FailLoad while the replacing page was still loading (that site's "/", 6
+    of 6 on 26-12-07). Real failures (a download, a 204, network errors) have no newer
+    navigation pending and still fail at once. If WebView2 ever completed the old
+    navigation before starting the new one, the form behaves as 1.5 did.
+
+v1.5 - 26-12-06
+    * Owned False also adds minimize and maximize buttons (UnOwn).
+    * New BringToFront: restores a minimized window and brings it forward.
+    * The first tab's favicon is the window's icon (OnPaneFavicon, DropIcon;
+      needs Wv2Pane 1.5).
+
+v1.4 - 26-12-06
+    * Configure: optional Owned (default True). False: the window has no
+      owner and its own taskbar button, so the host's window can come in
+      front of it (new Private UnOwn, run in the first Activate while the
+      form is still off-screen: SetWindowLongPtrW GWLP_HWNDPARENT 0,
+      WS_EX_APPWINDOW, then hidden and shown again with SW_SHOWNA).
+    * SizeToMonitor reads the host's window saved at the first Activate
+      (m_hHost), not the form's owner, which Owned False removes.
+    Why: a client template shows a web app in this window, modeless; owned by Word's
+    window it stayed above the note, and clicking Word did not bring Word forward (live
+    check 26-12-06). The owner removal was first used on one project's modal forms.
+    Without the hide/show the window had no taskbar button of its own until a later
+    Show: the taskbar decides when a window is shown, and the form had been shown while
+    owned. VBA's Show on the open form clears WS_EX_APPWINDOW but leaves the owner off,
+    and the button stays.
+
+v1.3 - 26-11-10
+    * Configure: optional Modal and AppLinks. With AppLinks, an app link
+      the first tab follows goes to the project's Wv2_OnAppLink instead of
+      Edge's prompt; modal closes, modeless stays open. New
+      OnPaneNavigationStarting, AppLink, RunAppLinkHook, ShutdownBrowser.
+    * QueryClose shuts down through ShutdownBrowser (the same steps, plus
+      the new link timer).
+    Why: frmWeb 1.9 hands app links to the project; A client template shows a web app in
+    this window, so the Wv2 stack needs the same. Modal behaves as frmWeb: the window
+    closes and the hook runs once Show has returned. That window is modeless and the
+    user keeps it beside the note, so a modeless window stays open and runs the hook
+    itself; the hook runs one tick later (SafeTimer), never inside the WebView2 callback
+    that caught the link, because WebView2 delivers nothing more until that callback
+    returns. Only the first tab is watched, as frmWeb watches its one view: links in
+    tabs opened later, in frames, or opening a new window are not caught
+    (FrameNavigationStarting and NewWindowRequested not handled).
+
+v1.2 - 26-11-02
+    * A close from outside (CloseMode vbFormControlMenu: the X button, Alt+F4, a
+      WM_CLOSE another program posts; or vbAppTaskManager) is cancelled in QueryClose
+      and done from code one tick later (CloseOnNextTick, the close message's path).
+      While the page is still loading it sets m_closeAsked: UserForm_Activate stops
+      waiting and closes quietly - no message, Status "closed", ShowWv2Browser returns
+      Nothing (CloseAfterAsk). Unload from code and Windows ending its session close at
+      once, as before. FailLoad and OnPaneWebMessage use CloseOnNextTick too. Why: a
+      posted WM_CLOSE crashed Word, with the window loading or loaded, while SC_CLOSE
+      and Unload did not. A WM_CLOSE 3 s into loading was lost instead: the wait ran on
+      to "The page could not be loaded" 45 s later. With the fix all five cases close
+      without a crash or a message, and the Word test of this form passes 28 of 28.
+
+v1.1 - 26-11-02
+    * Configure: optional WidthShare and HeightShare - the form's size as
+      shares of the host monitor's work area, centred on the host window
+      and kept inside the work area (SizeToMonitor). The host window is
+      the form's owner (GetWindow GW_OWNER), its monitor and work area come
+      from Tools_MonitorInfo, pixels become points at the host window's
+      DPI. Why: the designed 480 x 720 pt was too narrow for the web app
+      of a client template, and 720 pt is taller than the usable
+      area on many laptop screens. 0 keeps the designed size; an Anchor
+      still wins.
+
+v1.0 - 26-10-25
+    * Original version: frmWeb's shell (off-screen until loaded,
+      timeout message, anchor or centre, Borderless, CloseOnFail, focus,
+      LogIt, clean-up on close) around Wv2Browser, with tarboh's UserForm1
+      layout (resizable border, tab bar 36 px, nav bar 34 px).

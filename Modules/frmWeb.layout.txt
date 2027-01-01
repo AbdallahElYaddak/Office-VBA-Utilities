@@ -1,0 +1,2 @@
+frmWeb  [W 480] [H 720]  [client 468 x 690.75]  [Caption '']
+    Frame1                     IOptionFrame     L 12       T 12       W 438      H 438      Tab 0    Vis True   ''

@@ -1,0 +1,10 @@
+frmInputBox  [W 274.5] [H 155.25]  [client 262.5 x 126]  [Caption '']
+    btnCancel                  ICommandButton   L 198      T 28       W 54       H 18       Tab 2    Vis True   'Cancel'
+    btnCancelAll               ICommandButton   L 6        T 102      W 246      H 18       Tab 4    Vis False  'Stop asking for every project'
+    btnOK                      ICommandButton   L 198      T 6        W 54       H 18       Tab 1    Vis True   'Ok'
+    btnReset                   ICommandButton   L 198      T 48       W 54       H 18       Tab 3    Vis False  'Reset PWD'
+    imgPWD                     ImageClass       L 228      T 78       W 18       H 18       Tab      Vis False  ''
+    lbMsg                      ILabelControl    L 6        T 6        W 186      H 60       Tab 5    Vis True   'Please insert the your Username and password for '
+    lbMsg0                     ILabelControl    L 6        T 6        W 186      H 18       Tab 7    Vis False  ''
+    lbPName                    ILabelControl    L 6        T 36       W 186      H 18       Tab 6    Vis True   'Dashboard'
+    tbResponse                 IMdcText         L 6        T 78       W 246      H 18       Tab 0    Vis True   ''

@@ -1,0 +1,7 @@
+frmProgressBar  [W 395.25] [H 102]  [client 383.25 x 72.75]  [Caption 'Progress']
+    bar0                       ILabelControl    L 7.85     T 45       W 19.55    H 19.5     Tab 4    Vis False  ''
+    frmRatio0                  ILabelControl    L 6        T 44.5     W 366.7    H 20       Tab 5    Vis False  ''
+    LbT0                       ILabelControl    L 6.4      T 24       W 111.35   H 20       Tab 0    Vis False  'Overall Progress:'
+    LbT00                      ILabelControl    L 6.4      T 6        W 93.3     H 20       Tab 1    Vis True   'Current Task:'
+    txtRatio0                  ILabelControl    L 123.75   T 24       W 246.3    H 20       Tab 2    Vis False  '0/1'
+    txtStatus00                ILabelControl    L 123.75   T 6        W 246.3    H 20       Tab 3    Vis True   'Initializing ...'

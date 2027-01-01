@@ -1,0 +1,39 @@
+CalendarButtons - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.3 - 26-12-03
+    * NoBorder counts 7 weekday labels (WD1-WD7), not 42: hovering a
+      weekday header logged error -2147024809 at WD8.
+
+v3.2 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v3.1 - 26-10-24
+    * Removed Control_KeyPress and KEY_ESCAPE: a label has no key
+      events, so it never ran. Escape is frmETRcalendar's (3.1)
+      Cancel button, cmdEscape.
+
+v3.0 - 26-10-24
+    * Into VBA-Utilities. The hover edges (DAY_* / MO_* constants)
+      are this class's own; CurMonth, CurYear and the fore colour
+      come from the parent form (they were Public in
+      UserForm_Calendar). Month and year clicks act on parent, not
+      on frmETRcalendar's default instance.
+    * Escape hides the calendar instead of unloading it, so Display
+      can return the old date.
+    * Errors go to LogIt (NO_TOOLS_LOG pattern) instead of
+      Debug.Print.
+
+v2.0 - November 2025
+    * Added comprehensive error handling
+    * Split large procedures into single-purpose functions
+    * Added module-level constants for stand-alone use
+    * Added helper functions for cleaner code
+    * Added complete documentation
+
+v1.0 - Original version

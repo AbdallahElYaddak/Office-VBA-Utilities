@@ -1,0 +1,156 @@
+Tools_RibbonLocate - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.8 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.7 - 26-12-26
+    * Dependencies: added Tools_MonitorInfo's RECT. No code changed.
+
+v2.6 - 26-12-17
+    * GetCustomControlLocation, GetRibbonTabKeytip, GetRibbonKeytipRects: in Word with
+      no document open (no active window, error 4248) they search Word's own visible
+      window (class OpusApp, this process), so a control is found there as with a
+      document open. New private HostWindowHandle; the 4248 warning is gone. Why: the
+      web pane, placed under its ribbon button, got an empty Dictionary with no document
+      open and opened at its designed size, centred (about 468 x 690 pt) instead of
+      spanning the window. Measured 26-12-17 (Word 16.0.20326, under the harness, UI
+      Automation from outside Word): with the document closed, the process kept two
+      OpusApp windows, a hidden one and the visible one the document had used (same
+      rectangle); the built-in Bold button was found in it by AutomationId and by Name
+      at the same place as with the document open. Not measured: a customUI control in
+      that state.
+
+v2.5 - 26-12-11
+    * GetCustomControlLocation: Word with no document open (error 4248
+      on Application.ActiveWindow) is logged as a warning that says the
+      caller places its window itself, not as an error. It still returns
+      the empty Dictionary.
+
+v2.4 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.3 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.2 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.1 - 26-10-13
+    * New Public GetRibbonKeytipRects(TabNames): one UI Automation pass over the active
+      window for elements with an AccessKey, keeping those directly under the tab's
+      path, keyed by their own keytip without spaces ("TK"), with their rectangles
+      (scaled as GetCustomControlLocation's), plus the window's as "Application". Why:
+      one project's help tour (frmContextHelp) looked each message's control up with its
+      own GetCustomControlLocation call and skipped the ones not showing; on a team
+      member's tour about 22 in a row are an open document's tools, each miss searched
+      the whole window, and each step also re-activated the tab (at least 150 ms of
+      sleeps) - clicking Next after Team took a long time to reach Help Center (his
+      report, 26-10-13). With one snapshot per click a miss is a Dictionary lookup. New
+      private NewRect builds the scaled Rect.
+
+v2.0 - 26-10-13
+    * GetCustomControlLocation(Key, FindBy): the CtrlTag parameter is gone. It was
+      matched against UI Automation's ItemStatus, on the assumption that a customUI
+      control's tag shows up there. Measured on Microsoft 365 Word, 26-10-13: for
+      customUI controls AutomationId and ItemStatus are both empty - neither the id nor
+      the tag is exposed - so a CtrlTag search never found anything, and with a name as
+      well it made the match impossible. What a custom control does expose: Name (its
+      label, even with showLabel="false"), FullDescription (its supertip, or screentip
+      without one) and AccessKey (the keytip path, e.g. "Alt, H, Q A"). A built-in's
+      AutomationId is its idMso ("Bold").
+    * New Public Enum RibbonFindBy picks the property the key is matched
+      against: rfbLabel (Name; the default, as before), rfbIdMso
+      (AutomationId; built-ins only), rfbKeytip (AccessKey; stable when
+      the customUI gives the tab and the control explicit keytips, unlike
+      a label that a getLabel callback changes).
+    * Callers that passed a second argument must change: the tag string
+      would now land in FindBy. Calls with a label only, or none, work as
+      before. manifest.json has no way to rewrite a signature, hence 2.0.
+    * Description notes: a split button appears twice under one label; a
+      menu's items are not in the tree while it is closed; the ribbon is
+      in the tree only while the window is drawn.
+    * New Public GetRibbonTabKeytip(TabNames) and a third parameter, InTab, on GetCustomControlLocation: with rfbKeytip and InTab, Key is
+      the control's own keytip as written in customUI ("QT"); the tab is found by name and the path Word assigned to it put in front, the
+      keytip spaced as Word writes it ("Alt, Y 2, Q T"). TabNames are VBA Like patterns with "|" between alternatives, matched in ribbon
+      order ("My Tab|My Tab (Manager)" - a label that changes with a mode). Why read the tab's path rather than fix one: measured by hand
+      26-10-13, a tab asking for keytip "D" gets it alone, but when a second tab asks for "D" too, Word gives it to neither - both get the
+      automatic Y3, Y4 - and Alt, D does nothing; with the second tab gone, "D" comes back. The controls keep their own keytips (QA, QB)
+      throughout. A first version matched the start of the tab's name; a decoy tab "Lab One Extra" placed before "Lab One" won that match,
+      while the Like pattern "Lab One" picked the right tab, and "Lab Mgr|Lab Mgr (Prj Mgr)" / "Lab Mgr|Lab Mgr (*)" found the
+      manager-style tab.
+
+v1.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v1.2 - 26-10-10
+    * L2 (accChild part): SearchAccChildren, for a child that comes
+      back as a Long id, also asks the container for accChild(id).
+      When that returns an element it is tested by its own name and
+      searched below, as an object child is; an error or no element
+      leaves the simple-element handling as it was.
+    * L3: the vertical centre is written .Top + 0.5 * (.Bottom - .Top)
+      in GetCustomControlLocation (both rectangles) - the same value.
+    * L1: GetCustomControlLocation never returns Nothing. With no
+      active window handle, or an error before the window's rectangle
+      is read, it returns an empty Dictionary (the error trap now
+      covers the whole function - before, Application.ActiveWindow,
+      ElementFromHandle and GetScalingFactor raised to the caller);
+      an error in the control search still returns the Dictionary
+      built so far. Callers must check .Exists("Application") and
+      .Exists("Element"). Its hwnd is LongPtr under #If VBA7 and
+      Long in #Else.
+
+v1.1 - 26-10-09
+    * AccPress: PROC_NAME was "FindRibbonElementIAccessible" (copied
+      from there), so its log lines named the wrong procedure; now
+      "AccPress"
+
+v1.0 - 26-10-08
+    * Original code, now documented
+    * Renamed from Tools_LocateRibbonElements (24-character name limit)
+    * Logging: both WriteLog calls in GetCustomControlLocation go
+      through a private LogIt (Application.Run; the Immediate window
+      when the project has no Tools_Log). MODULE_NAME and LOG_*
+      constants added; entries carry Tools_RibbonLocate, not
+      "LocateRibbonControls".
+    * GetDpiForWindow Declare moved to Tools_MonitorInfo, beside
+      GetScalingFactor, its only user. This module has no Declares
+      left and needs Tools_MonitorInfo for GetScalingFactor only.
+    * GetCustomControlLocation: the ErrorHandler label sat inside the
+      Else branch and the error was never cleared. The "control not
+      found" log stays in the Else; the normal path returns the
+      Dictionary and exits, and the handler after it logs the error,
+      clears it and returns the Dictionary built so far.
+    * FindRibbonElementIAccessible rewritten, Sub -> Function (it had no
+      callers): a recursive search of the ribbon's MSAA tree through
+      the oleacc AccessibleChildren API (new Private Declare, both
+      branches) and the new Private SearchAccChildren, AccNameMatches
+      and AccPress. Names compare trimmed and case-insensitively;
+      elements reporting STATE_SYSTEM_INVISIBLE are not matched. New
+      ClickIt (default True) and MaxDepth (default 12) arguments;
+      returns True when found (and pressed). Errors are trapped per
+      element, real failures logged at LOG_WARNING; it never raises.
+      Before, it searched only the ribbon's direct children, ReDimmed an
+      unused array (error 9 with no children) and could raise.
+    * Reference line corrected: IAccessible here is Office.IAccessible
+      (Microsoft Office Object Library), not the Accessibility library.

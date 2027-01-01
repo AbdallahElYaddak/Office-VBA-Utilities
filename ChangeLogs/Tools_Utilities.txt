@@ -1,0 +1,120 @@
+Tools_Utilities - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.0 - 26-10-21
+    * Deprecated and emptied: split by subject. To Tools_Strings:
+      CleanName, CleanNameMode, ContainsWord, ClearFromStr, GetAcronym,
+      CleanURL, UnescapeLineBreaks. To Tools_Shell: ShellAndWait,
+      GetShellAndWait. To Tools_API: IsGoodResponse. To Tools_DateTime:
+      ParseDate. To Tools_Arrays: ToStr, CollExists. To Tools_FileFolder:
+      ReadFromText. An update replaces it with Tools_Strings and brings
+      in the others a file needs (manifest.json)
+
+v3.6 - 26-10-20
+    * IsGoodResponse's Resp As Variant (any result). ClearFromStr's Chars
+      is Optional ByVal As String = " " (was an untyped Variant defaulted
+      by IsMissing); same results.
+
+v3.5 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v3.4 - 26-10-15
+    * ParseDate accepts any separator in the date and time parts: each character that is
+      not a letter or digit is read as the one Frmt uses (new private UnifySeparators),
+      so "10.5.2026" or "10-5-2026" parse with "m/d/yyyy" and "2.30" with "h:nn". Why:
+      VBA's Format writes the PC's own date and time separators in place of "/" and ":",
+      so text written with Format(d, "m/d/yyyy") on a German PC is "10.5.2026", which
+      ParseDate used to fail on (CDate(0)). Letters are kept, so "30PM" still fails as
+      before. Tested in Word, 26-10-15: 8 ParseDate cases incl. the old usage examples.
+
+v3.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v3.2 - 26-10-10
+    * U5: ContainsWord is a real whole-word test. A neighbour that is
+      not a letter, digit or "_" is a boundary (punctuation, tabs and
+      line breaks too, not only spaces); with i only that occurrence
+      is tested; Wrd is plain text, no Like wildcards. New Optional
+      AllowPlural accepts a trailing "s". Before, "tables" matched
+      "table" only alone or at the end - callers that want plurals
+      (the add-in's PlanItems, SOWs) pass AllowPlural:=True.
+    * U3: no reserved words as identifiers - GetShellAndWait's local
+      Output is ShellOutput; the parameter Name is SourceText in
+      RemoveWildCharacters and NameText in CleanName (no caller
+      passes it by name)
+    * U4: IsGoodResponse judges a value that is neither an object,
+      a string nor an array (a number, Boolean, date, Null) as
+      EmptyIsOkay without raising 424 on "Is Nothing" and logging an
+      error on every call. Same return values as before.
+    * U6: GetShellAndWait writes to a temp file of its own per call
+      (api_output_<time>_<random>.txt in %TEMP%) instead of the
+      shared %TEMP%\api_output.txt; Open / Input / Kill are under
+      error handling that closes and deletes the file and logs
+      through LogIt. Still standard output only. ShellAndWait's
+      unused TempFile is removed.
+    * U7: CollExists no longer raises and stops on an object item:
+      objects are compared through the private ObjectEquals (their
+      default value, as before; no default value means no match)
+    * U1: ParseDate reads AM/PM after a two-part time ("hh:nn AM/PM")
+      too - the loop used to stop on the number of pieces in the last
+      part read, not on the number of space-separated parts. 12 AM is
+      00:00 and 12 PM is 12:00 (12 PM was hour 24, the next day). On
+      failure it still returns CDate(0), 30/12/1899, now documented
+      as the "could not parse" value
+    * U2: CleanName, SectionName mode - after removing a character it
+      looks again at the one that slid into its place ("a!@b" gives
+      "ab", was "a@b"); unused variable x removed; inner comment
+      corrected
+    * U4 (documentation): IsGoodResponse - a one-element array counts
+      as a bad response, even with EmptyIsOkay
+    * U7: ClearFromStr removes only the characters in Chars when
+      Chars is given; spaces go only when Chars is omitted (the
+      default set, as before). It used to remove spaces always
+    * U7 (documentation): ReadFromText - a missing or unreadable file
+      raises to the caller
+    * U8: RemoveWildCharacters renamed UnescapeLineBreaks - it turns
+      the literal text \r\n, \n and \r into line breaks and removes
+      nothing. Recorded in manifest.json, so an update rewrites callers
+
+v3.1 - 26-10-08
+    * House documentation: banner rewritten (Library, Platforms,
+      Dependencies, Usage) and a full comment block for every
+      procedure
+    * Word procedures moved to Tools_Wd_Utilities: GetAsHTML,
+      GetActiveFName, GetTableByTitle, cellText, HyperlinkWord,
+      RemoveSpecificCommandButton. The module is now Host: Any
+    * GetAcronym moved in from the project's Global_Functions
+    * Tools_Log is no longer required: every WriteLog call goes
+      through a private LogIt (as in Tools_GoToLink), with LOG_INFO /
+      LOG_WARNING / LOG_ERROR in place of the LogLevel names
+    * Project constants it used are now Private here with the
+      project's values: Separator (ToStr) and the ASCII_* character
+      codes (CleanName)
+    * Public Enum CompareType removed: nothing here used it, and the
+      library's owner is Tools_FileFolder
+    * Public Enum xlNameMode renamed CleanNameMode (CleanName's
+      NameMode parameter); members VariableName / SheetName /
+      SectionName unchanged
+
+v3.0 - Nov 2025 - Applied improvement #2
+    * Fixed All error handling patterns
+    * Improved logging throughout
+    * Added function documentation
+
+v2.0 - Previous version
+
+v1.0 - Original version

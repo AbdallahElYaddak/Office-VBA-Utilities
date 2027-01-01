@@ -1,0 +1,55 @@
+Wv2Browser - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.6 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.5 - 26-12-26
+    * Dependencies: added Tools_Wv2Log's LogI. No code changed.
+
+v1.4 - 26-12-22
+    * The waits for the environment and for a pane sleep 1 ms on every
+      pass; they kept a CPU core busy.
+
+v1.3 - 26-12-17
+    * No spare (prewarm) pane unless NewWindowMode is 2: Init and AddTab
+      scheduled one whatever the mode, an extra WebView2 process a
+      window that takes new windows itself never used
+    * Shutdown closes the spare pane and every tab (Wv2Pane.Ctrl_Close,
+      new ClosePane) once their back references are cleared. They were
+      only released, so one leaked reference kept the pane's WebView2
+      processes until the host quit. Wv2Pane's "pane released" line
+      now counts 0 handlers removed: closing released them
+
+v1.2 - 26-12-11
+    * Class_Terminate ends with one LogI line: the browser released and
+      how many tabs it had. Its step-by-step lines and Shutdown's stay
+      LogD (Tools_Wv2Log.Wv2LogLevel)
+
+v1.1 - 26-12-03
+    * Logging audit row 29: 23 failure lines (environment or controller creation failed or
+      timed out, Navigate/Reload/GoBack/PutBounds failed, spare tab
+      creation failed) go to Tools_Wv2Log.LogE and 2 warnings (ViewPtr is
+      0, no spare tab to adopt) to LogW. Dependencies: Tools_Wv2Log adds
+      LogE.
+    Why: a review of the logging found the Wv2 stack's failure paths printed to the
+    Immediate window only, so a pane that failed to start or navigate left nothing in
+    the project's log. Tools_Wv2Log writes through Tools_Log's WriteLog. A line was
+    routed when its own text reports a failure (LogE) or a warning (LogW); traces, OK
+    lines and benign "(ignored)" notes stay Debug.Print.
+
+v1.0 - 26-10-24
+    * Original code (tarboh, WebView2-For-Excel-VBA 7da8e24, class
+      Wv2Browser), vendored and documented in English; the
+      Japanese comments dropped and the Japanese text in code
+      translated.
+    * The five TimerCall handlers log an error (LogIt, Tools_Log)
+      instead of stopping in a run-time error box.
+    * Settings page: lang="en"; the Japanese font Meiryo dropped.
+    * Uses Tools_Wv2Thunks' Public names as renamed there (Wv2 prefix;
+      see its Change Log).

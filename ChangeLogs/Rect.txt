@@ -1,0 +1,12 @@
+Rect - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.0 - 26-10-08
+    * Original code, now documented
+    * Comment that Left, Right and Width are VBA reserved words kept
+      as the established public interface - not to be renamed, not to
+      be reused. No code changed.

@@ -1,0 +1,29 @@
+Tools_SafeTimerProc - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.3 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.2 - 26-11-10
+    * Renamed from LibTimers, Cristian Buse's upstream name, to take the
+      house Tools_ prefix. The code is unchanged. manifest.json records
+      LibTimers as an alias, so updating a file that holds LibTimers
+      removes it and imports this module, rewriting any
+      LibTimers.GetTimerProc call.
+
+v1.1 - 26-10-24
+    * PtrSize declared As Long in both the x64 and x86 branches
+      (house rule: every constant typed; vba_lint warned on both). The
+      value is unchanged, so no behaviour change.
+    * House documentation: banner in the standard format, a comment
+      block on every procedure. No other code changed.
+
+v1.0 - 25-09-24
+    * Original code (Cristian Buse, VBA-SafeTimer,
+      https://github.com/cristianbuse/VBA-SafeTimer, MIT; last upstream
+      commit 2025-09-24).

@@ -1,0 +1,40 @@
+Tools_Strings - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.3 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.2 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.1 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.0 - 26-10-21
+    * Into the library (from Pending), Option Compare Text. Moved in from
+      Tools_Utilities 3.6, code unchanged: CleanName (+ CleanNameMode),
+      ContainsWord, ClearFromStr, GetAcronym, CleanURL, UnescapeLineBreaks.
+      Dropped: this module's older CleanName, ContainsWord, ClearFromStr,
+      ReadFromText (Tools_FileFolder has it) and xlNameMode, and the
+      unused Private SaveAsText and ReadFromText2
+    * OrderFormat, CountInStr, InWrd, Format2 compare case-insensitively
+    * OrderFormat: 11-13 of every hundred take "th" (111th, was 111st)
+    * CountInStr: parameters SearchIn, Find (were Str, s); "" counts 0
+    * InWrd: the unused Optional i removed
+    * Filler: parameter FillChar (was Str); n <= 0 gives ""
+    * Format2: ByVal; RJ pads on the left, LJ on the right (were swapped);
+      no "(n)", a value n wide or wider, or neither RJ nor LJ returns the
+      value unpadded (was error 5 or "")
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was StringsModule); house
+      documentation added

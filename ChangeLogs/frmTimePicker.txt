@@ -1,0 +1,46 @@
+frmTimePicker - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.3 - 26-12-28
+    * A missing or wrong time shows CtrlEvents 4.0's pale red and red
+      border; ERROR_COLOR is gone.
+
+v3.2 - 26-12-03
+    * Errors go to the log through LogIt (Tools_Log's WriteLog, or the Immediate window
+      with NO_TOOLS_LOG = 1), with the error number: Display and btnSave_Click before
+      their message box, UserForm_Initialize and BuildFormattedTime instead of
+      Debug.Print, and the fallbacks of ParseTimeString and PopulateTimeControls. Found
+      in a review of the logging: a failed load or save showed a box and left nothing in
+      the Word Log. The form now needs Tools_Log 2.14 or later, or NO_TOOLS_LOG = 1.
+
+v3.1 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v3.0 - 26-10-11
+    * Into VBA-Utilities, host-neutral: Display(OldTime) returns the picked time instead
+      of writing it to a content control, so CCName and Load are gone (Load was a VBA
+      statement name too). Closing with X returns OldTime. The caller writes the result
+      (one project: Docs_MeetingNotes.ShowTimePicker).
+    * The TimeComponents type and the TimeFormat, ErrorColor and TIME_* constants it
+      took from one project are private to the form.
+    * House banner and procedure blocks.
+
+v2.1 - 26-10-10
+    * Header only: Tools_MappedControl is called Tools_Wd_MappedControl
+      since the VBA-Utilities update
+    * Platforms line added
+
+v2.0 - Nov 2025
+    * Added comprehensive module documentation
+    * Added proper error handling to All procedures
+    * Split complex logic into smaller functions
+    * Removed dead/commented code
+    * Moved magic strings to Global_Constants
+    * Improved time conversion logic with edge cases
+
+v1.0 - Original version

@@ -1,0 +1,87 @@
+frmETRcalendar - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.4 - 26-11-17
+    * Calls UserForm_Calendar.GetCalendarDateFormat (was GetDateFormat,
+      renamed in UserForm_Calendar 5.0 beside Tools_DateTime 2.0's
+      GetDateFormat). No other change.
+
+v3.3 - 26-11-10
+    * Dependencies name Tools_SafeTimerProc, the new name of LibTimers.
+      No code change.
+
+v3.2 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v3.1 - 26-10-24
+    * The clock runs on a SafeTimer the form owns (mClock) instead of
+      UserForm_Calendar's user32 timer: a project reset while the calendar is open no
+      longer leaves Windows calling code that is gone. Measured under the Word harness,
+      26-10-24: load the calendar, End (a project reset with the clock running), close
+      the document, let Word idle 3 s. With 3.0's user32 timer Word crashed, 2 runs of 2
+      (COM went dead, and a crash record was left in Resiliency\StartupItems): the reset
+      loses the timer's id, so nothing can kill it, and closing the document removes the
+      code its callback points at. With the SafeTimer, Word kept answering, 2 of 2: End
+      releases the form and its SafeTimer, whose window and timer go with it. A reset
+      alone did not crash either version. Both compiled, the clock advanced 2 s over 2.5
+      s, and Display returned OldDate when closed.
+    * The clock is shown: lblTitleClock and lblTitleAMPM are visible in the designer
+      (they were hidden). Both labels were Visible = False in the .frx
+      (FormLayouts.txt), and no code showed them, so the clock ticked unseen: found by
+      hand on 26-10-24, after the harness had read the caption change. They were
+      probably hidden when the clock was switched off (one project, the version that
+      commented out StartTimer). Set through VBComponent.Designer; FormLayouts.txt shows
+      no other change.
+    * Display has a new optional ShowTime (default True): False hides the clock and
+      starts no timer. The clock now starts on Activate. Display runs only after
+      Initialize, so Initialize cannot know ShowTime; Activate (from Display's Show, or
+      a caller's own Show) can. Measured under the harness, a watcher ticking inside the
+      open Display: ShowTime True - labels visible, the clock's SafeTimer alive (1
+      TimerForm); False - labels hidden, none alive (0). A project that wants no clock
+      passes False.
+    * Escape closes the calendar (Display returns OldDate): a Cancel
+      button, cmdEscape, outside the visible area. CalendarButtons'
+      Escape handler never ran - labels have no key events.
+      cmdEscape: Cancel True, TabStop False, at L -60 T -60, 12 x 12;
+      its Click hides the form like the close label. Escape itself is
+      not tested under the harness (no keystrokes into a hidden Word);
+      the harness read cmdEscape.Cancel = True on the open form.
+
+v3.0 - 26-10-24
+    * Into VBA-Utilities. New Display(OldDate, DateFormat): returns
+      the date picked in DateFormat, or OldDate when the calendar is
+      closed (CtrlEvent 3.0 calls it).
+    * Closing - the close label, Escape, Alt+F4 - hides the form
+      instead of unloading it, so the caller can still read it.
+    * The clock ticks again: Initialize calls StartTimer (commented
+      out since add-in 3.24.9); any unload stops the timer.
+    * SetDate keeps a ShortDateFormat / LongDateFormat already set
+      (it reset both), and opens on today for text it cannot read
+      (it was left on 30/12/1899).
+    * The default ShortDateFormat is Windows' short date
+      (UserForm_Calendar.GetDateFormat), not one project's DateFormat constant
+      ("m/d/yyyy").
+    * The theme is remembered under VBA-Utilities\Calendar (was
+      another project's key): a theme chosen before shows
+      the default once.
+    * The month on show, the year range and the theme colours are
+      the form's own (they were Public in UserForm_Calendar);
+      CalendarButtons reaches them through the Friend properties
+      CurMonth, CurYear and ThemeForeColor. The form refers to itself
+      as Me, not through its default instance.
+    * Errors go to LogIt (NO_TOOLS_LOG pattern) instead of
+      Debug.Print.
+
+v2.0 - Refactored for improved error handling and modularity
+    * Added comprehensive error handling to All procedures
+    * Split large procedures into single-purpose helpers
+    * Simplified weekday calculation logic
+    * Added module-level constants for magic numbers
+    * Added detailed documentation
+
+v1.0 - Original version

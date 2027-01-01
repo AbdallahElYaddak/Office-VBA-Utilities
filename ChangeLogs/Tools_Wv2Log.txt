@@ -1,0 +1,19 @@
+Tools_Wv2Log - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.1 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.0 - 26-10-24
+    * tarboh's Wv2Log.LogLevel is named Wv2LogLevel here: a bare
+      LogLevel would clash with Tools_Log's Enum LogLevel.
+    * Original interface (tarboh, WebView2-For-Excel-VBA 7da8e24, module
+      Wv2Log), vendored as Tools_Wv2Log and rewritten to log through
+      Tools_Log's WriteLog: its own log file, rotation, timestamps and
+      UTF-8 writer removed; LogEcho off by default; LogStart, LogStop,
+      LogFlush, LogPath and Debug_SetLogDepth kept as stubs.

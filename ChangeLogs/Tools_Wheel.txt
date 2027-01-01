@@ -1,0 +1,37 @@
+Tools_Wheel - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.3 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.1 - 26-09-24
+    * House documentation added (banner Library/Host lines, blocks
+      on every procedure incl. the new watchdog and clamp helpers).
+      No code changed.
+
+v2.0 - 26-09-13
+    * Added a focus watchdog: a SetTimer callback releases the hook
+      once the form stops being the foreground window (Alt+Tab)
+    * Added the same foreground test as guard 0 of LowLevelMouseProc
+    * Cached the form window handle at hook time instead of calling
+      FindWindow on every single mouse event
+    * HookMouseWheel takes an optional OwnerForm, and now re-binds
+      cleanly when it is pointed at a different target
+    * UnhookMouseWheel now clears m_Form and m_FormHwnd: a stale form
+      reference used to survive teardown and drive the bounds test
+    * Replaced Application.Max / Application.Min with MaxLng, MinLng
+      and ClampLng - worksheet functions can fail inside a callback
+    * Added an empty-list guard: ListCount = 0 used to set index -1
+    * Added module documentation and procedure headers
+
+v1.0 - Original version
+    * Documented in the repo on 26-09-24: module banner and a
+      comment block on every procedure. No code changed.

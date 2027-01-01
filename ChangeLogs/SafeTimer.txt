@@ -1,0 +1,56 @@
+SafeTimer - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.3 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.2 - 26-11-10
+    * Comments and Dependencies name Tools_SafeTimerProc, the new name of
+      LibTimers. No code change.
+
+v1.1 - 26-10-24
+    * StartTimer 0 followed by StartTimer at the same interval restarts
+      the timer. In 1.0 StartTimer 0 killed the timer but left
+      m_uElapse at the old interval, so the next StartTimer at that
+      interval hit the "same interval, nothing to do" exit and the
+      timer never started again (0 ticks; measured in Word 16.0 x64).
+      m_uElapse is now set before the uElapse = 0 exit.
+    * StartTimer at the interval already running passes its new varData
+      to the next TimerCall. In 1.0 varData was stored after the
+      same-interval exit, so StartTimer 50, "A" then StartTimer 50, "B"
+      kept delivering "A". varData is now stored on every call (a call
+      without varData stores Missing, as a call at a new interval
+      always did).
+    * StartTimer logs its own failures through LogIt (Tools_Log's
+      WriteLog, SourceIsLibrary:=True; Debug.Print under
+      NO_TOOLS_LOG = 1): SetTimer returning 0 (ERROR, with
+      Err.LastDllError), an error raised inside StartTimer (ERROR,
+      On Error GoTo Failed), and any StartTimer on a Mac (WARNING: the
+      timer never fires there). Each failure sets m_uElapse to 0, so
+      the next StartTimer tries again. In 1.0 these failures were
+      silent and SetTimer's result was not read. Measured in Word
+      16.0 x64 with fault-injected lab copies: SetTimer given an
+      invalid window handle logged "Windows error 1400" twice for two
+      calls; Controls.Add of a missing ProgID logged "Invalid class
+      string" twice; no error reached the caller in either case.
+    * New Private constants MODULE_NAME, LOG_WARNING, LOG_ERROR and a
+      Private LogIt placed below TimerProc - the only places the lab
+      measured as leaving TimerProc in method-table slot 8.
+    * House documentation: banner in the standard format, with a WARNING section stating
+      the measured rule for TimerProc's place: a new Public procedure anywhere, a Public
+      variable, or a Private procedure above TimerProc moves it (ticks then call the
+      wrong method, or nothing at all for a Public variable); comments, Events, Private
+      constants and Private procedures below TimerProc do not. The description also
+      records that an unhandled error in a TimerCall handler is shown by VBA in the
+      handler and never reaches TimerProc, under Break in Class Module and under Break
+      on Unhandled Errors alike.
+
+v1.0 - 25-09-24
+    * Original code (Cristian Buse, VBA-SafeTimer,
+      https://github.com/cristianbuse/VBA-SafeTimer, MIT; last upstream
+      commit 2025-09-24).

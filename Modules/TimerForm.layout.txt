@@ -1,0 +1,2 @@
+TimerForm  [W 102] [H 75.75]  [client 90 x 46.5]  [Caption 'TimerForm']
+    (no controls)

@@ -1,0 +1,67 @@
+Tools_Boost - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.1 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.0 - 26-10-23
+    * Removed PrintTimer, EnableDebugMode, DisableDebugMode (and LastT,
+      DebugMode): moved to Tools_Log 2.15 as LogLap, EnableLogTimers,
+      DisableLogTimers, recorded as renames in manifest.json. A project
+      without Tools_Log (NO_TOOLS_LOG) has no timers now. The new ones log
+      through WriteLog instead of Debug.Print, and EnableLogTimers prints
+      no "Debug mode enabled" line.
+    Why: his choice in the Tools_Xl_Cells closer look (26-10-23). No caller found in any
+    project that uses the library.
+
+v1.5 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.4 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v1.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v1.2 - 26-09-27
+    * Excel unboost: the Find / Replace reset runs over A1 of the
+      active sheet, or of the first worksheet when a chart sheet is
+      in front, instead of the active sheet's Cells. With a chart
+      sheet active, .Cells raised 438 and the handler swallowed it,
+      so the reset silently did not happen. Skipped only when the
+      workbook has no worksheet. Same fix as Tools_Xl_Boost 2.6.
+    * Banner names the deprecated modules by their new names,
+      Tools_Xl_Boost and Tools_Wd_Boost.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError).
+
+v1.1 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.0 - 26-09-26
+    * Original version: Tools_Boost_Excel 2.3 and Tools_Boost_Word 2.3
+      merged into one Host: Any module. Per-host behaviour kept; Excel
+      gains Word's logging and error handling (the UI is restored on
+      any error); Access and PowerPoint branches added; one level per
+      application instance instead of one shared counter; EndAll
+      restores every instance it has seen, Word included, which
+      WrdEndAll could not (it called WrdBoost without an App).

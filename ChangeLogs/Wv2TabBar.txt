@@ -1,0 +1,33 @@
+Wv2TabBar - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.3 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.2 - 26-12-22
+    * The wait for the bar's pane sleeps 1 ms on every pass; it kept a
+      CPU core busy.
+
+v1.1 - 26-12-03
+    * Logging audit row 29: 15 failure lines (Init steps failed or timed out, Resize, a command
+      that failed or could not be read, writing the HTML) go to
+      Tools_Wv2Log.LogE. Dependencies: Tools_Wv2Log adds LogE.
+    Why: a review of the logging found the Wv2 stack's failure paths printed to the
+    Immediate window only, so a pane that failed to start or navigate left nothing in
+    the project's log. Tools_Wv2Log writes through Tools_Log's WriteLog. A line was
+    routed when its own text reports a failure (LogE) or a warning (LogW); traces, OK
+    lines and benign "(ignored)" notes stay Debug.Print.
+
+v1.0 - 26-10-24
+    * Original code (tarboh, WebView2-For-Excel-VBA 7da8e24, class
+      Wv2TabBar), vendored and documented in English; the
+      Japanese comments dropped and the Japanese text in code
+      translated.
+    * The bar's page: lang="en"; the Japanese font Meiryo dropped.
+    * Uses Tools_Wv2Thunks' Public names as renamed there (Wv2 prefix;
+      see its Change Log).

@@ -1,0 +1,130 @@
+frmWeb - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.13 - 27-01-01
+    * The web message that closes the form is ShowWebpageModal's CloseMessage
+      (Tools_WebView2_Modal 3.0), not a fixed message name; with none given, no message
+      closes it.
+
+v1.12 - 26-12-22
+    * The wait for the first page sleeps 1 ms on every pass; it kept a
+      CPU core busy.
+
+v1.11 - 26-11-10
+    * A close from outside while the first page loads (X, Alt+F4, a posted
+      WM_CLOSE, Task Manager) is cancelled in QueryClose and ends the wait:
+      the form closes quietly (new CloseAfterAsk). It used to be lost: the
+      form waited 30 s and said the page could not be loaded.
+    Why: a test posted WM_CLOSE to frmWeb in Word and Excel, as one on 26-11-02 did to
+    frmWv2Browser. No case crashed (X / SC_CLOSE, WM_CLOSE on the open form and Unload
+    all closed at once), but a WM_CLOSE 0.4 s into loading was lost: QueryClose released
+    the browser, the form stayed, and UserForm_Activate's wait ran on to the timeout -
+    ShowWebpageModal returned after 30.2 s (Word) / 30.4 s (Excel) with the "could not
+    be loaded" message. The same symptom frmWv2Browser 1.2 fixed with CloseAfterAsk;
+    this is that fix, without the SafeTimer, because frmWeb did not crash on a close
+    handled inside the message. A close once the page is on-screen is unchanged.
+
+v1.10 - 26-11-10
+    * Without an Anchor, ShowWebpageModal's WidthShare and HeightShare
+      size the form as shares of the host monitor's work area, centred on
+      the host window and kept inside the work area (SizeToMonitor, as
+      frmWv2Browser 1.1). Needs Tools_WebView2_Modal 1.12 and
+      Tools_MonitorInfo.
+    * Private Type WEB_RECT and Declares for GetWindow, GetAncestor and GetWindowRect,
+      kept private: Tools_Wv2Thunks has a Public GetAncestor, and the library has both a
+      Public Type RECT (Tools_MonitorInfo) and a class Rect, which one project carries
+      together.
+    Why: frmWv2Browser got this sizing on 26-11-02 (a client's web window); the designed
+    480 x 720 pt is too narrow for some pages and taller than the usable area on many
+    laptop screens. Ported so frmWeb callers can use it too, his call of 26-11-10.
+    Shares of 0 keep the old behaviour; an Anchor still wins.
+
+v1.9 - 26-11-09
+    * App links (myapp:, mailto:, ...) are cancelled and handed to the project instead
+      of Edge's "open this application?" prompt, when ShowWebpageModal's AppLinks is
+      True (IsWebAppLinks): new WV2_NavigationStarting, IsAppLink, AppLink,
+      ReleaseBrowser. Needs Tools_WebView2_Modal 1.11.
+    * LogIt under NO_TOOLS_LOG prints INFO for an info entry (it
+      printed WARNING for every entry).
+
+v1.8 - 26-10-25
+    * A failed first page is shown (Edge's error page) instead of
+      closing the form when ShowWebpageModal's CloseOnFail is False
+      (IsWebCloseOnFail). Needs Tools_WebView2_Modal 1.10.
+
+v1.7 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.6 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.5 - 26-10-23
+    * Optional placement under a ribbon control (the caller's Anchor,
+      through GetWebAnchor) and Borderless (UserFormStyler), both from
+      ShowWebpageModal; without them, centred as in 1.4.
+    * Revealed only once the first page has loaded. A failed first
+      page, a failed browser process or no page within 30 s
+      (LOAD_TIMEOUT_SECS, was 8) shows a message and closes the form
+      unseen (FailLoad), where it used to be revealed anyway.
+    * Logs through LogIt (Tools_Log, or NO_TOOLS_LOG).
+    Why: one project moved from its own form to this one and lost its pane's layout -
+    just under the ribbon button, spanning Word's window, no title bar. The layout comes
+    back as an option, with the caller doing the ribbon lookup, so the library form
+    needs neither Tools_RibbonLocate nor the UI Automation reference. The arithmetic is
+    that form's, unchanged (it adds .Top, in points, to pixel values; kept so the pane
+    looks as it did); only the conversion differs: the rectangles are pixels at 100%, so
+    a fixed 0.75 points per pixel, where Word's PixelsToPoints uses the screen DPI and
+    comes out small above 100% scaling, and does not exist in Excel. Revealing an
+    unloaded page is dropped because a borderless form showing an error page, or
+    nothing, cannot be closed: the page's own close button is not there. WebView2
+    reports no failure at all when the environment or the controller cannot be created,
+    so the timeout stays as the safety net, at 30 s so a slow first start never meets
+    it. A navigation cancelled by the one replacing it (WebErrorStatus 14,
+    OPERATION_CANCELED) is not counted as a failure.
+
+v1.4 - 26-10-22
+    * Opens: the form is centred on the host window at its designed size (CentreOnHost)
+      instead of laid out under a ribbon button from LocDict, which was never set (error
+      91).
+    * Removed LocDict, SizeUserform and PixelsToPts; no longer needs
+      Dictionary or Tools_MonitorInfo.
+    Why: LocDict was only set by a commented-out GetCustomControlLocation ("Tasks")
+    call, so UserForm_Initialize raised error 91 and the form never opened. The ribbon
+    layout belonged to one project's pane; the library form centres instead. Measured
+    under the harness 26-10-22, x64 Office at 96 DPI, host window in normal state at
+    60/40 pt, 900 x 650 pt: Application.Left, Top, Width and Height match the window
+    rectangle in points in Word and Excel; the form showed the page, centred within 1 px
+    (Excel) and 0.5 px (Word), and stayed off-screen until revealed.
+
+v1.3 - 26-10-21
+    * Compiles in Excel: SizeUserform converts pixels with the new
+      private PixelsToPts (Tools_MonitorInfo's GetWindowDpi) instead
+      of Word's PixelsToPoints. Host: Any.
+    Why: PixelsToPoints is a Word global, so the form stopped Debug > Compile in Excel
+    ("Sub or Function not defined"), and with it Tools_WebView2_Modal (frmWeb.Show) and
+    the WebView2 class (calls GetUserformURL / GetUserDataFolder) - both Host: Any.
+    Measured under the Excel harness. The KNOWN ISSUE on LocDict (error 91, the form
+    does not open) is unchanged.
+
+v1.2 - 26-09-27
+    * Description names Tools_WebView2_Modal, the new name of
+      Tools_WebView2_ShowWebpageModal. No code changed.
+
+v1.1 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.0 - 26-09-24
+    * Original code, now documented: banner (replacing a stale header) and a comment
+      block on every procedure. Inline comments now name GetUserformURL.
+    * Removed the Word ruler handling (RulerWasShown and the three
+      ActiveWindow.ActivePane.DisplayRulers lines), which only
+      worked under Word.

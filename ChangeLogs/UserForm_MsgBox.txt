@@ -1,0 +1,32 @@
+UserForm_MsgBox - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.4 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.3 - 26-09-27
+    * Every member takes an Icon suffix (Document -> DocumentIcon;
+      None -> NoIcon; ZoomIcon unchanged). Bare names like Document,
+      Save and Checked are also Word and Office names: vbu counted
+      Word's "As Document" as a use of this enum. Callers must change -
+      frmMsgBox's msgType default does, in its 2.4.
+
+v2.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.1 - 26-09-24
+    * Banner brought to the house format: Library line, Author set,
+      Dependencies names the frmMsgBox set and adds Host; the enum
+      block now lists every member. No code changed.
+
+v2.0 - Nov 2025
+    * Added comprehensive module documentation
+    * Added detailed enum documentation
+    * Clarified bit flag usage
+
+v1.0 - Original version

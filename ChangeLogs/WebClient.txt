@@ -1,0 +1,35 @@
+WebClient - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.1.11 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v4.1.10 - 26-12-22
+    * Execute sleeps 1 ms on every pass while it waits for the answer.
+      WaitForResponse(0.025) does not wait (WinHttp rounds it to 0), so
+      a request kept a CPU core busy until it was answered.
+
+v4.1.9 - 26-10-20
+    * The WinHttpRequest SetCredentials / ProxySetting Consts As Long.
+
+v4.1.8 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v4.1.7 - 26-09-24
+    * House documentation added: upstream '' header rewritten as this
+      banner and a comment block on every procedure, with the upstream
+      @param/@return/@example notes folded in. No code changed.
+
+v4.1.6 - Upstream VBA-Web WebClient v4.1.6 (Tim Hall), vendored
+    * Local edits relative to upstream master (undated, before this
+      pass): Execute returns a 500 response and logs instead of
+      raising 11011; PrepareHttpRequest no longer raises 11012;
+      Insecure mode logs a warning; cURL arguments single-quoted and
+      escaped (web_EscapeSingleQuoted); --compressed / AcceptEncoding
+      removed; SetProxy's Username parameter renamed LoginEmail;
+      auto-proxy guard #If Win32 Or VBA7; "" written as vbNullString.

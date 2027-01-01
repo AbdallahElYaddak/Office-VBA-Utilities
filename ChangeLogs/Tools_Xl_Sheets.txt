@@ -1,0 +1,61 @@
+Tools_Xl_Sheets - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.2 - 26-11-23
+    * Platforms: CleanSheetName's RegExp on Windows needs VBScript, or
+      Microsoft 365 2508+ (VBA's own RegExp). No code change.
+    Windows is retiring VBScript. VBA's own RegExp (Microsoft 365 Version 2508 and
+    later) answers CreateObject("VBScript.RegExp"): measured 26-11-23 in Excel and Word
+    (Microsoft 365 16.0.20326). Office LTSC and Mac are unconfirmed.
+
+v2.1 - 26-11-17
+    * RenewSheet no longer deletes the template when UsingTemplate is
+      itself the sheet named ShName (DeleteMode): the template is
+      kept, the copy is named "Name (2)" and a warning is logged.
+    * A copy of a template that needs a number starts at "Name (2)"
+      (it was "Name (3)": Excel's own name for the copy counted as
+      taken).
+    Measured under the Excel harness (Excel 16.0): 2.1 with Tools_Log 62 checks pass,
+    with NO_TOOLS_LOG 60 pass. The 1.0 copy deleted a visible template named ShName and
+    gave the copy its name; a very hidden one it could not delete (the error was
+    swallowed) and the copy became "Name (3)". What 2.0 did with a very hidden one was
+    not measured. DeleteAll still deletes a template that is a worksheet of Wb: it
+    deletes every other worksheet, as its name says.
+
+v2.0 - 26-11-17
+    * RenewSheet works on ActiveWorkbook when Wb is left out (was
+      ThisWorkbook), like GetSheetNumber and GetSheetNamedLike.
+    * RenewSheet logs an error (LogIt, Tools_Log), restores
+      DisplayAlerts, removes the half-made sheet and returns Nothing;
+      a failed rename no longer passes unnoticed.
+    * RenewSheet keeps a name such as "Data (5)" when it is free (it
+      was renumbered to "Data (2)").
+    * RenewSheet on a workbook that is not the active one puts the
+      active workbook back unless ActivateToo (adding the sheet made
+      Wb the active workbook).
+    * GetSheetNamedLike skips chart sheets (it raised error 13).
+    * Option Private Module removed: the procedures can be called
+      from other projects.
+    * CleanSheetName's unused Suffix parameter and RenewSheet's
+      unused NSh removed; SheetLocation returns 0 for a missing name.
+    Promoted from Pending (rank 3) on this date. Measured under the Excel harness (Excel
+    16.0): 2.0 with Tools_Log 54 checks pass, 2.0 with NO_TOOLS_LOG 52 pass, and the 1.0
+    copy fails the 13 checks of the changes above. The 26-10-20 review note that
+    re-activating the sheet raises error 1004 when Wb is not the active workbook was
+    wrong: 1.0 raised nothing there; adding the sheet made Wb the active workbook, which
+    is what 2.0 undoes. SheetLocation is a plain loop over the names (was
+    Application.Match, which reads ~ in a name as an escape). GetAValidShName tests the
+    bracketed number for digits only (was IsNumeric, which accepts "( 2)" and "(1.5)").
+    Left as they were, known: RenewSheet(Name, UsingTemplate:=T) with DeleteMode deletes
+    T itself when T is the sheet named Name; the copy of a template is found as the last
+    visible sheet; DeleteAll leaves chart sheets; on Mac CleanSheetName passes the regex
+    pattern to MACReplace as a character list (works because the pattern's own
+    characters are all ones to remove); GetSheetNumber compares by name only. Not run on
+    a Mac.
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was SheetsModule); house documentation added

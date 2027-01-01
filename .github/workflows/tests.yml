@@ -1,0 +1,60 @@
+# The checks every pull request must pass. They need only Python: the modules
+# themselves run in Office, which a hosted runner does not have.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the form-twin and version-bump checks diff against the base
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Lint the modules
+        run: python scripts/vba_lint.py Modules
+      - name: test_vbu.py
+        if: success() || failure()
+        run: python scripts/test_vbu.py
+      # Fix: python scripts/vbu.py changelog --write <Module>
+      - name: Change Log archive
+        if: success() || failure()
+        run: python scripts/vbu.py changelog
+      # Fix: python scripts/vbu.py readme
+      - name: README up to date
+        if: success() || failure()
+        run: python scripts/vbu.py readme --check
+      - name: test_check_form_twins.py
+        if: success() || failure()
+        run: python scripts/test_check_form_twins.py
+      - name: test_check_version_bump.py
+        if: success() || failure()
+        run: python scripts/test_check_version_bump.py
+      - name: test_gen_ribbon_map.py
+        if: success() || failure()
+        run: python scripts/test_gen_ribbon_map.py
+      # Every form has its layout twin, and a changed .frx a changed twin.
+      # Fix: scripts/Export-FormManifest.ps1 -Form <form>
+      - name: Form layout twins
+        if: success() || failure()
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python scripts/check_form_twins.py --dir Modules --base "origin/${{ github.base_ref }}"
+          else
+            python scripts/check_form_twins.py --dir Modules
+          fi
+      # A module whose code changed has a higher Version and a Change Log entry.
+      - name: Version bumped where code changed
+        if: github.event_name == 'pull_request' && (success() || failure())
+        run: python scripts/check_version_bump.py --dir Modules --base "origin/${{ github.base_ref }}"

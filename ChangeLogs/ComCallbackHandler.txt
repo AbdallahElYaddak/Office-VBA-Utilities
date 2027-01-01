@@ -1,0 +1,27 @@
+ComCallbackHandler - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.3 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.2 - 26-12-26
+    * Handler_Invoke: HK_AcceleratorKeyPressed ->
+      owner.Ctrl_OnAcceleratorKeyPressed.
+
+v1.1 - 26-12-06
+    * Handler_Invoke: HK_FaviconChanged -> owner.View15_OnFaviconChanged,
+      HK_GetFaviconCompleted -> owner.OnFaviconCompleted (the stream is
+      valid only during the call).
+
+v1.0 - 26-10-24
+    * Original code (tarboh, WebView2-For-Excel-VBA 7da8e24, class
+      ComCallbackHandler), vendored and documented in English; the
+      Japanese comments dropped and the Japanese text in code
+      translated.
+    * Uses Tools_Wv2Thunks' Public names as renamed there (Wv2 prefix;
+      see its Change Log).

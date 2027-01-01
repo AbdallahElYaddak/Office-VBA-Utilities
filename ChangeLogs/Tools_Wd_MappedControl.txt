@@ -1,0 +1,98 @@
+Tools_Wd_MappedControl - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.0 - 27-01-01
+    * FindCC (XML mode), SetControlsViaXML and GetControlsViaXML look in the XML part
+      "CustomMap" by default, the one AddContentControlAndMap writes; it was one
+      project's own name. A caller that relied on it passes XMLPatrName.
+
+v2.10 - 26-12-31
+    * GetContentControl (ExtractControlValue) read cc.PlaceholderText to tell a value from a placeholder.
+      When a control names a placeholder Word cannot supply, that raises 5852, "Requested object is not
+      available": the error was logged and the control read as Empty although it held text. In one project,
+      the footer's ProjectNumber, DocType and MeetingDate read Empty right after they were filled, so they
+      were written again at every open, with an error logged each time. ShowingPlaceholderText is asked
+      first now, and the placeholder's text is read by PlaceholderOf (new, private), which takes 5852 as "no
+      placeholder". The comparison with the placeholder's text stays: one project's templates hold a single
+      space equal to the placeholder in ClientName, DocType, PlannedDate, PlannedTime and ActualTime, with
+      ShowingPlaceholderText False, and those must still read Empty.
+
+v2.9 - 26-12-23
+    * MapContentControlToXML set the box by the control's name alone: a bounding box
+      when the name held "Date", hidden for every other control, drop-downs and combo
+      boxes included. A drop-down list, combo box or date picker whose box is hidden
+      cannot open its list or calendar (he saw it with a drop-down; Word 16: Alt+Down
+      opened nothing in any of the three when hidden, and the list or calendar with the
+      box). Those three types now get a bounding box whatever their name; the "Date"
+      name rule stays for other controls.
+
+v2.8 - 26-12-11
+    * SetContentControl logs a warning when no control in the document has the title or
+      tag asked for, with that name and the document's name, and writes nothing. Before,
+      it found no control, looped over nothing and returned; a template that had lost a
+      field filled nothing and nobody could tell.
+
+v2.7 - 26-12-03
+    * Every error handler was empty ("silent fail"), and the module had no logger.
+      Errors now go to a private LogIt (Tools_Log's WriteLog, or the Immediate window
+      with NO_TOOLS_LOG = 1) with the control's title or the XML part. In one project
+      SetContentControl has 24 call sites; a locked or wrong-type control was never
+      written and nothing said so (SetCC now logs it).
+    * MapContentControlToXML logs a failed restore of the control's
+      formatted text and value, which can leave the control emptied.
+    * EnsureXMLNodeExists logs a failed node delete or AddNode (was under
+      On Error Resume Next with nothing checked).
+    * FindCC returns Nothing for no match without raising error 5, so a
+      control that is simply absent is not logged as an error.
+    * New private procedures: LogIt, LogErr, ControlLabel; constants MODULE_NAME and
+      LOG_INFO / LOG_WARNING / LOG_ERROR. Dependencies gain Tools_Log (2.14 or later)
+      and a Conditional compilation section. Found in a review of the logging.
+
+v2.6 - 26-10-25
+    * Works from Excel: Range and Shape are declared Word.Range / Word.Shape. In an
+      Excel project the bare names resolve to Excel's Range and Shape, so passing a Word
+      range (FindCCsInRange's Rng) or looping Doc.Shapes raised a type mismatch, which
+      the error handlers swallowed: FindCCs, GetContentControl and SetContentControl
+      found no control at all when called from Excel (measured 26-10-25: FindCCs
+      returned 0 for controls the document has). 2.4's Optional App made the module
+      callable from another host but left these two names unqualified.
+
+v2.5 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.4 - 26-10-23
+    * Optional App (a Word.Application) on every public procedure; a
+      Doc passed is used as given. Documents / ActiveDocument are no
+      longer called unqualified, so from another host the document
+      comes from the caller's Word.
+    * ResolveDoc added (private).
+
+v2.3 - 26-09-27
+    * Renamed from Tools_Word_MappedControl to Tools_Wd_MappedControl:
+      a Tools_ module for a single host is named Tools_<Xl|Wd|Ac|Pp>_<Name>.
+      No code changed.
+
+v2.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.1 - 26-09-24
+    * Renamed from Wrd_Tools_MappedControl (as Tools_MappedControl in
+      earlier banners) to Tools_Word_MappedControl.
+    * House documentation added: banner in the standard format (Library
+      line, Author, Usage, Module Variables, Dependencies with Host) and
+      every procedure block rewritten in the standard format
+      (Sub/Function, Purpose, Parameters, Returns, Usage). No code changed.
+
+v2.0 - Nov 2025
+    * Added structured error handling
+    * Extracted helper functions for clarity
+    * Added comprehensive documentation
+    * Added module-level constants
+    * Split large procedures into single-purpose functions
+
+v1.0 - 2024-11-21 - Original version

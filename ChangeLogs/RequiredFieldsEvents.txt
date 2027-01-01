@@ -1,0 +1,17 @@
+RequiredFieldsEvents - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - November 2025
+    * Added comprehensive error handling
+    * Split CheckOk into single-purpose procedures
+    * Split Add into single-purpose procedures
+    * Added module and procedure documentation
+    * Moved magic strings to Global_Constants
+    * Removed dead/commented code
+    * Expanded single-line property syntax
+
+v1.0 - Original version

@@ -1,0 +1,41 @@
+Tools_Xl_Sort - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.3 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.2 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.1 - 26-10-21
+    * Orders / SortData pair with the keys by position, whatever their
+      bounds; a missing or Empty entry takes the default.
+    * Sorts the keys' sheet, not the ActiveSheet, when keys are an array.
+    * Left-to-right sorts cut the default range by column, not row.
+    * Arguments checked before the sheet's sort fields are cleared:
+      error 5 / 13 with a clear message instead of 9 or 1004.
+    * Errors logged through LogIt (Tools_Log) and raised again.
+    * Option Compare Text.
+    Why: the closer look before promotion from Pending (26-10-21). A single Range key
+    was held 1-based while Orders kept its own bounds, so Sorting rng,
+    Array(xlDescending) raised error 9; an Orders list shorter than the keys raised 9
+    only after SortFields.Clear had wiped the sheet's sort state. With an array of keys
+    the ActiveSheet was sorted: under the harness a key on an inactive sheet sorted the
+    active sheet's data and raised nothing. Keys on two sheets, or a SortRange on
+    another sheet, also raised nothing. Missing or short Orders / SortData take the
+    default (his choice). SortRange stays ByRef and can still come back cut (his choice:
+    not changed). Option Compare Text has no effect here (the only comparison is
+    TypeName). (v1.0 fails 12 of the new checks, v1.1 passes all).
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was SortingModule); house
+      documentation added

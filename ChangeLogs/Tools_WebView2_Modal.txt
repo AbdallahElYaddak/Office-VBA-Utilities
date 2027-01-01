@@ -1,0 +1,119 @@
+Tools_WebView2_Modal - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.0 - 27-01-01
+    * ShowWebpageModal: new optional CloseMessage, the web message that closes the
+      window (frmWeb 1.13); default "" (none), it was always one fixed message. New
+      GetWebCloseMessage.
+    * Title defaults to "" (was a fixed title) and LoaderFolder "" adds no folder of its
+      own (was a fixed one in %LOCALAPPDATA%).
+
+v2.0 - 26-11-10
+    * ShowWebpageModal: with no UserDataFolder and no DataName, the Edge profile is the
+      project's own, %LOCALAPPDATA%\<file name>\WebView2\Profile, instead of one fixed
+      folder. A caller that relied on the old default passes it as UserDataFolder.
+      Breaking: recorded in manifest.json.
+    * A folder that cannot be made ends in a message with nothing shown,
+      with or without DataName (1.13 did this for DataName only).
+    Why: every caller that passed no folder shared one project's profile and its
+    sign-ins; the Wv2 window has always kept a profile per project. His option C of
+    26-11-10. Order of release: A project that relied on the old folder names it first,
+    or its users sign in again. Major version: a caller can notice the change (a new,
+    empty profile) without any header changing.
+
+v1.13 - 26-11-10
+    * ShowWebpageModal: new optional DataName - the Edge profile in
+      %LOCALAPPDATA%\<DataName>\WebView2\Profile (Wv2DataFolder), the
+      folder ShowWv2Browser uses with the same name. UserDataFolder wins.
+    * With a DataName whose folder cannot be made (LOCALAPPDATA not set, a file in the
+      way), a warning is logged, a message shown, and nothing opens - never one
+      project's profile as a fallback.
+    Why: without a UserDataFolder, every caller lands in one project's own profile and
+    shares its sign-ins. DataName gives another project its own fixed folder in the same
+    place the Wv2 window keeps it, so a project can move between the two windows without
+    its users signing in again, and a renamed file keeps its profile. His option B of
+    26-11-10; the per-project default (option C) follows once that project names its
+    folder itself.
+
+v1.12 - 26-11-10
+    * ShowWebpageModal: new optional WidthShare and HeightShare, the
+      window's size as shares of the host monitor's work area (frmWeb
+      1.10). New GetWebWidthShare and GetWebHeightShare. A value below 0
+      or above 1 raises error 5.
+    Why: the same option ShowWv2Browser has had since Tools_Wv2Modal
+    1.2, for frmWeb callers. The shares travel to the modal form the way
+    Anchor and Borderless do: stored here, read back by the form.
+
+v1.11 - 26-11-09
+    * ShowWebpageModal: new optional AppLinks (default False). True: an app link the
+      page follows (myapp:, mailto:, ...) closes the window and goes to the project's
+      WebView_OnAppLink instead of Edge's prompt. New IsWebAppLinks, read by frmWeb 1.9.
+    * A frmWeb still loaded from an earlier call is unloaded before
+      Show. Logs through LogIt (Tools_Log, or NO_TOOLS_LOG).
+
+v1.10 - 26-10-25
+    * EnsureWebView2Loader and FindRuntimeLoader moved to the new
+      Tools_Wv2Loader (shared with the Wv2 engine); the search is the
+      same. No change for callers.
+    * ShowWebpageModal: new optional CloseOnFail (default True, as
+      before). False: a first page that fails is shown as Edge's error
+      page; frmWeb 1.8 reads it through the new IsWebCloseOnFail.
+
+v1.9 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.8 - 26-10-24
+    * Comment only: a commented-out line in ShowWebpageModal removed. No code changed.
+    Why: the line pointed at a form that no longer exists.
+
+v1.7 - 26-10-23
+    * ShowWebpageModal: new optional Anchor and Borderless, passed to
+      frmWeb 1.5 through the new GetWebAnchor and IsWebBorderless.
+    * New GetWebTitle: frmWeb captions its "did not load" message.
+    Why: frmWeb 1.5 can lay itself out under a ribbon control and drop its title bar,
+    for one project's Tasks and Discussions panes. The form is shown with vbModal from
+    here, so the options travel the way URL and UserDataFolder already do: stored in
+    this module, read back by the form. The anchor is released when the form closes, so
+    the module does not keep the caller's Dictionary alive. Both new arguments are
+    optional and last, so existing calls are unchanged.
+
+v1.6 - 26-10-22
+    * Docs only: Tools_MonitorInfo and Dictionary no longer listed;
+      frmWeb 1.4 does not use them. No code changed.
+
+v1.5 - 26-10-21
+    * Docs only: Tools_MonitorInfo (new in frmWeb 1.3) and Dictionary
+      listed under "- Indirectly:" (through frmWeb). No code changed.
+
+v1.4 - 26-10-20
+    * mUserformURL As String.
+
+v1.3 - 26-09-27
+    * Dependencies: WebView2, Tools_WebView2_Api and Tools_WebView2_Helper
+      listed under the "- Indirectly:" key (vbu 1.12). They are reached
+      through frmWeb, so vbu reported them as unused. No code changed.
+
+v1.2 - 26-09-27
+    * Renamed from Tools_WebView2_ShowWebpageModal - 31 characters, over
+      the 24-character limit for component names. MODULE_NAME set to the
+      new name (it still read Tools_ShowWebpageModal). The procedure keeps
+      its name, ShowWebpageModal.
+
+v1.1 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.0 - 26-09-24
+    * Original code, now documented: banner and a comment block on
+      every procedure.
+    * Page title, loader fallback folder and Edge profile folder are now arguments of
+      ShowWebpageModal (Title, LoaderFolder, UserDataFolder), defaulting to the previous
+      values so existing callers are unchanged. Title is used as the caption of both
+      messages; the 32-bit message now reads "This window requires 64-bit Office."
+    * New GetUserDataFolder and module variable mUserDataFolder, read
+      by the WebView2 class for its Edge profile folder.
+    * EnsureWebView2Loader takes LoaderFolder instead of a hard-coded folder.

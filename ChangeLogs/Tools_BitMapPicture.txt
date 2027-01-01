@@ -1,0 +1,112 @@
+Tools_BitMapPicture - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.7 - 27-01-01
+    * Generate1ColorBMP returns stdole.IPicture, by its full name: in
+      Excel a plain IPicture is Excel's own hidden interface.
+    * Temporary files are named VBU_BMP_... (was a project's prefix).
+
+v2.6 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.5 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.4 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+    * PointsToPixels notes that GetWindowDpi, called by name, may come
+      from another loaded add-in's copy (same code).
+
+v2.2 - 26-10-10
+    * B1: DeleteTempFile refuses (logs a warning, deletes nothing)
+      when TEMP is empty - before, InStr with an empty TEMP matched
+      every path. The guard now compares full folder paths: the
+      file's folder and %TEMP% are both resolved to their full,
+      long-name form (new private NormaliseFolderPath, kernel32
+      GetFullPathNameW / GetLongPathNameW) and the file's folder
+      must be %TEMP% or below it, compared case-insensitively with a
+      trailing separator. An error inside the guard now skips the
+      deletion instead of running on into Kill.
+    * B1: GetUniqueTempFilePath no longer falls back to CurDir: with
+      TEMP empty it logs an error and returns "". Generate1ColorBMP
+      and SetPageBackColor stop (Nothing / no change) when it does.
+    * B2: GetUniqueTempFilePath's error handler adds the missing dot
+      to Extension, logs the error, and returns "" when TEMP is empty.
+    * B3: removed the unused BKM_TRANSPARENT, BMP_SIGNATURE and Type
+      BITMAPFILEHEADER; comment on why the Declares switch on
+      VBA7 And Win64.
+    * DeleteTempFile refuses any path holding a wildcard (* or ?):
+      it logs a warning and deletes nothing - Kill takes wildcards,
+      so such a path could remove more than one file.
+    * B2: PointsToPixels takes an optional window handle and uses the
+      DPI of the monitor that window is on when the project has
+      Tools_MonitorInfo: GetWindowDpi, called by name through
+      Application.Run inside an error trap (new Optional dependency;
+      window 0 = the active window). Without it, or when that call
+      fails, it reads the system DPI as before.
+      SetPageBackColor passes the window of the page's form, found
+      by the new private PageWindowHandle (walks the page's Parent
+      chain to the UserForm, then FindWindow "ThunderDFrame" by its
+      caption; 0 = the active window when it cannot be found). New
+      private FindWindow Declare, both branches.
+    * Item 5: PageWindowHandle no longer finds the form's window by
+      its caption alone - it swaps in a one-off caption for the lookup
+      and restores it, so two forms with the same title cannot be
+      confused.
+
+v2.1 - 26-10-08
+    * House documentation: Library, Platforms and Dependencies
+      lines, banner moved below Option Explicit, Usage in every
+      procedure block. The banner's "Thread-safe" note was dropped:
+      the temp name is a timestamp plus a random number, which makes
+      a collision unlikely, not impossible.
+    * Every WriteLog call goes through a private LogIt, which calls
+      WriteLog with Application.Run and prints to the Immediate
+      window when the project has no Tools_Log. LOG_INFO /
+      LOG_WARNING / LOG_ERROR replace the LogLevel enum names.
+    * SaveMemoryBitmap is Private: it takes the Private Type
+      MemoryBitmap, and its only callers are in this module.
+    * SetPageBackColor sizes the bitmap in pixels: the page's
+      InsideWidth / InsideHeight are points, and the new private
+      PointsToPixels converts them with the screen DPI (GetDC,
+      GetDeviceCaps, ReleaseDC; 96 DPI if that fails).
+    * Pre-VBA7: LOGBRUSH.lbHatch, the MemoryBitmap handles and
+      DrawOnMemoryBitmap's hBrush are under #If VBA7, so the module
+      compiles before VBA7.
+    * RECT: comment that its member names mirror the Windows SDK and
+      must not be renamed or reused.
+
+v2.0 - Nov 2025
+    * Fixed critical GDI resource leak (brush handle not deleted)
+    * Removed 84 lines of commented-out dead code
+    * Added comprehensive error handling to All procedures
+    * Added proper module and procedure documentation
+    * Replaced magic numbers with named constants
+    * Implemented unique temp file naming to prevent collisions
+    * Removed unused constants (LOGPIXELSX, LOGPIXELSY, POINTSPERINCH)
+    * Added explicit ByVal/ByRef to All parameters
+    * Split MakeMemoryBitmap into smaller single-purpose functions
+
+v1.0 - Original version

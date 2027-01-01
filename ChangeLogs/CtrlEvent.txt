@@ -1,0 +1,183 @@
+CtrlEvent - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v6.0 - 26-12-28
+    * An invalid control shows a pale red fill and a red border (a Frame
+      the border only), and gets its old look back once valid.
+    * A required control is marked before the user has edited it; one
+      that is disabled or grayed out is not marked.
+    * InvalidBackColor defaults to the pale red (it was vbRed); a colour
+      passed in still sets the fill.
+    * A ListBox also keeps its scroll position when it is recoloured.
+
+v5.2 - 26-12-23
+    * TrimControl waits PAGE_WAIT_SEC (0.5 s) at most, not until the page
+      is ready: a picture that never loads is left untrimmed, with a
+      WARNING in the log, and no longer keeps the form from opening.
+
+v5.1 - 26-12-23
+    * LoadSVG and TrimControl wait for the page with a 1 ms Sleep on each pass (new
+      private WaitForPage): no busy CPU if it never loads. In 36 icon loads in one
+      project's message boxes the page was ready after one DoEvents (86-394 ms), before
+      and after the change alike.
+    * LoadSVG's wait ends after PAGE_WAIT_SEC (0.5 s), not after 1,000 passes.
+      TrimControl still waits until the page is ready. 1,000 passes took 0.10-0.11 s
+      without the Sleep, and would take many seconds with it. Measured in Word 16 under
+      the harness.
+
+v5.0 - 26-12-18
+    * The deprecated late-bound hooks are gone: the form's Browse, CBUpdated,
+      CtrlKeyDown, CtrlMouseDown, CtrlMouseUp and the project's CtrlEventOpenLink are no
+      longer called; handle the parent CtrlEvents' events. Needs CtrlEvents 3.0. Why:
+      they were deprecated in 4.2, once every known user (frmInputBox, UserFormStyler's
+      help icon, one project's frmCreateMeeting and form hooks) had moved to the events.
+      The hooks swallowed every error and never reached a form for a control inside a
+      Frame. Measured (Excel 16): a form that still defines every old hook, and a
+      project that defines CtrlEventOpenLink, got each event and no hook call, in 11 of
+      11 cases. 4.2 called them.
+    * Property Set UserForm removed (it only served the hooks).
+      CtrlEvents.Add was its only caller.
+
+v4.2 - 26-12-18
+    * Each control event raises the parent CtrlEvents' typed event first (Browse,
+      CBUpdated, CtrlKeyDown, CtrlMouseDown, CtrlMouseUp, OpenLink), then calls the old
+      form hook. Needs CtrlEvents 2.8. Why: see CtrlEvents v2.8. The event is raised
+      before the hook's On Error Resume Next, so a form on the events never depends on a
+      hook. A CtrlKeyDown handler that sets KeyCode = 0 swallows the key, and the hook
+      then sees 0 (measured, case K2).
+    * OpenLink: a handler that sets Handled stops the CtrlEventOpenLink hook from
+      opening the link again. Measured (cases L1 and L2): Handled False ran the event
+      and then the hook; Handled True ran the event only.
+    * The form hooks and CtrlEventOpenLink are deprecated; removal comes with the next
+      major version. The hooks go to the control's direct Parent: a button inside a
+      Frame never reached the form's Browse hook, while its event reached the form
+      (cases B2 and B4).
+
+v4.1 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v4.0 - 26-10-24
+    * DATEPICKER = 1: PickDate passes the collection's CalendarShowTime to
+      frmETRcalendar.Display as ShowTime (False: no clock, no timer). Needs
+      frmETRcalendar 3.1; a project's own calendar form needs Display's third parameter,
+      ShowTime. Why: one project wants its date pickers without the clock (decided
+      26-10-24); it sets Evs.CalendarShowTime = False beside its Evs.DateFormat, in
+      frmCreateMeeting, frmCreateNotification and frmCreateTask. A property on the
+      collection, like DateFormat, was chosen over a project Conditional Compilation
+      Argument.
+    * Dependencies lists frmETRcalendar (it was under Project supplies).
+      It is library code since 26-10-24, and vbu warned that the code
+      uses it without a Dependencies line.
+
+v3.0 - 26-10-24
+    * DATEPICKER = 1: PickDate calls frmETRcalendar.Display(OldDate,
+      DateFormat) with the collection's DateFormat - the calendar
+      opens on the box's date read in that format and returns the date
+      in it, and closing the calendar keeps the date (it cleared the
+      box). Needs frmETRcalendar 3.0 (VBA-Utilities); a project's own
+      calendar form needs a Display function.
+
+v2.10 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.9 - 26-10-20
+    * Errors go to Tools_Log's WriteLog through a private LogIt (the
+      Immediate window with NO_TOOLS_LOG = 1), no longer only to the
+      Immediate window under DEBUG_MODE. Needs Tools_Log, or
+      NO_TOOLS_LOG = 1.
+    Why: errors were dropped silently unless the project set DEBUG_MODE,
+    and then only printed. His rule (26-10-20): every module logs through
+    a LogIt switched by NO_TOOLS_LOG, never DEBUG_MODE, and errors are
+    never dropped. LogControlError keeps its call sites and builds the
+    text (error, then the control's name and type) for LogIt at Error
+    level. vba_lint 1.4 fails any DEBUG_MODE in code.
+
+v2.8 - 26-10-19
+    * A masked TextBox (PasswordChar set) no longer shows its text as
+      its tooltip; the tooltip is cleared instead.
+    Why: mTextBox_Change copied every TextBox's Value into its
+    ControlTipText, so pointing at a password field wrapped by CtrlEvents
+    showed the password in clear - frmInputBox 4.0's masked DisplayMany
+    fields did, and 4.1's required password prompts would have.
+
+v2.7 - 26-10-19
+    * New form hooks, called late-bound with errors ignored like Browse
+      and CBUpdated: CtrlKeyDown(CtrlName, KeyCode, Shift) for every key
+      pressed in a TextBox, and CtrlMouseDown / CtrlMouseUp(CtrlName,
+      Button, Shift, X, Y) for an Image. A form cannot write event
+      procedures for controls it adds at run time; through these it can
+      handle them by name. First user: frmInputBox 4.0's DisplayMany
+      (Enter / Escape in its added fields, and their show-password
+      eyes). They fire for every such control on every form whose
+      controls CtrlEvents wraps, so a hook filters by name.
+
+v2.6 - 26-10-13
+    * The help link opens through the project's CtrlEventOpenLink(ByVal
+      Ev As CtrlEvent, ByVal Link As String), not GoToLink: typed as the
+      project's own CtrlEvent, an add-in's hook turns away other files'
+      clicks (type mismatch).
+
+v2.5 - 26-10-11
+    * Restored what this class had commented out since it came in from an Excel
+      project's backup (26-09-25). One project took that copy and lost its SVG icons
+      (frmMsgBox, UserFormStyler's title icons), the help-video link, the date picker,
+      the spin-button wrap and the combo placeholder:
+      - behind #If WEBBROWSER: the mWebBrowser / HTMLDOC hooks, the
+        Case "WebBrowser", LoadSVG, TrimControl, SetDoc,
+        mWebBrowser_DocumentComplete and HTMLDOC_onclick, which opens
+        the "HelpLink" through Application.Run "GoToLink", so the
+        library needs no project code
+      - behind #If DATEPICKER: PickDate's body. Without it PickDate
+        returns the date it was given (it returned "", emptying the
+        field on a click)
+      - unconditionally: mSpinButton_SpinUp / SpinDown (wrap at the
+        ends, RoundDownx - unchanged by Tools_Rounding 2.2) and
+        AddComboBoxPlaceholder ("-- Choose <Name> --")
+    * Every #If MSCOMCTL / WEBBROWSER / DATEPICKER says how to switch
+      its branch on, and the banner has a "Conditional compilation"
+      section; Dependencies list what each branch needs
+
+v2.4 - 26-10-09
+    * ListView support restored behind #If MSCOMCTL: the WithEvents
+      mListView declaration, the Case "ListView" hook and the
+      mListView_ItemCheck handler (re-runs the required-field check
+      when an item is ticked). A project with the MSComctlLib reference
+      sets MSCOMCTL = 1 in Project Properties > Conditional Compilation
+      Arguments; any other project compiles exactly as before.
+
+v2.3 - 26-09-28
+    * Comment above the commented-out mListView_ItemCheck handler
+      saying what it is for and how to restore it. No code changed.
+
+v2.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.1 - 26-09-24
+    * House documentation added: banner rewritten in the house format
+      (Module, Library line, Author, Usage, Module Variables, Host and
+      Project supplies in Dependencies), Option line moved above the
+      banner, and a full comment block (Purpose, Parameters, Returns,
+      Usage) on every procedure, property and event handler.
+      Dependencies corrected to what the code uses: the constants are
+      Private Consts in this class, so Global_Constants is not needed,
+      and frmETRcalendar appears only in commented-out code. No code
+      changed.
+
+v2.0 - November 2025
+    * Added proper error handling throughout
+    * Split large procedures into single-purpose functions
+    * Added comprehensive documentation
+    * Moved constants to Global_Constants.bas
+    * Fixed duplicate Case "d" bug (now uses "c" for decimals)
+    * Removed commented-out dead code
+
+v1.0 - Original version

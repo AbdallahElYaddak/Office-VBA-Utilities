@@ -1,0 +1,37 @@
+Tools_Http - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.4 - 26-12-31
+    * Any other request that fails without an answer (a reset
+      connection, say) is logged with its own error too. "Server Error
+      (500)" is now only a 500 the server sent
+    * An address that is not found, a refused connection and a timeout
+      are logged by their own reason. "Request Timeout (408)" is now
+      only a 408 the server sent
+
+v1.3 - 26-12-31
+    * HttpRequest: a GET that fails with WinHTTP error 12152 (invalid or
+      unrecognized response) is sent once more. Requests that save are
+      never sent again
+    * That error is logged by its own name, not as "Server Error (500)"
+
+v1.2 - 26-12-24
+    * HttpRequest: new optional ExpectedStatus, a status that is an ordinary answer to
+      this request: it is logged as INFO, not as an ERROR. Every other status is logged
+      as before Why: the Zoom check of one project's Meeting Notes gets a 404 for a
+      meeting that has not ended yet, an ordinary answer, and the log showed it as an
+      ERROR (Word Log 26-12-24, 05:50:00 and 07:24:15).
+
+v1.1 - 26-11-24
+    * A 304 (Not Modified) is logged as INFO, "Not Modified (304) - nothing changed". It
+      fell to Case Else and was logged as an ERROR on every tooltip and dictionary
+      check. Made first in one project and ported here unchanged.
+
+v1.0 - 26-10-24
+    * Original version: the HTTP half of Tools_Plone 1.0's
+      PloneRequest (request, authorization header, status log, the
+      401 retry) and its HTTP_* constants

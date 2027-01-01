@@ -1,0 +1,111 @@
+XlTable - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.1 - 26-12-22
+    * PreserveDateFilters: the waits for the unzipped copy sleep 1 ms on
+      every pass; they kept a CPU core busy.
+
+v2.0 - 26-11-19
+    * Promoted from Pending/ into the library, with XlTableColumn 2.0.
+      manifest.json: alias Table (its name in Modules.xlsb and in client
+      projects, 2019-2025), breaking changes recorded. Copies compared
+      first: one client's (25-03-06) holds the same
+      V15 code; another's (24-05-29) a sibling of V15 (older
+      TableColumn, one more bug).
+    * The user's AutoFilter is put back after every read or change. GetVals called
+      ShowAllData and left the filter off. Find, Sort and EntireRow.Delete all skip rows
+      a filter hides (measured: Find returns Nothing for a value only in a filtered-out
+      row, with xlValues and xlFormulas; Sort moves only visible rows; a Delete across
+      hidden rows leaves them), so the class must show all data while it works.
+      BeginWork / EndWork read the filter on the outermost public call and put it back
+      at its end, also on an error. Values, text, And / Or, top N (as the threshold
+      Excel reads back, ">=55" - the count is not readable), cell and font colour (read
+      before ShowAllData: the Interior criterion goes stale), no fill (operator only),
+      icons (rebuilt from the IconSet ID and index - the stored Icon object filters out
+      every row) and dynamic filters come back exactly.
+    * Date-group filters (the Year / Month tree) cannot be read through the object
+      model: Operator 0 or 7, Criteria1 and Criteria2 raise 1004 (Criteria1 reads "="
+      with (Blanks) ticked - and then reads the same as "(Blanks)" alone). They come
+      back as day groups built from the visible dates (Criteria2 Array(2, "m/d/yyyy",
+      ...); the date written by hand - Format's "/" is the local separator), or, with
+      the new PreserveDateFilters, exactly: the workbook is saved with SaveCopyAs (or,
+      for .xlsb / .xls / never saved, the sheet is copied to a new workbook saved as
+      .xlsx) into a new folder in %TEMP%, unzipped with Shell.Application, the sheet's
+      part found through workbook.xml and its .rels, the dateGroupItem tags read with
+      string functions (Excel writes them in the standard <filters> or in its xlrd2
+      extension, the blank as blank="1" on filters or as <xlrd2:filter blank="1"/>; both
+      handled), and the folder deleted at once. The XML is read again only when the
+      visible dates no longer match the last restore. (Blanks) with date groups goes
+      back with Criteria1:=Array("=") - a plain "=" drops the blanks. Windows only; on a
+      Mac the day groups are used.
+    * For Each over the table and Tbl("City") work: NewEnum has
+      VB_UserMemId -4 and Item VB_UserMemId 0.
+    * A column's range ends at its last used row. It was offset by the
+      last row number, so it ran rStart rows past the data and
+      DataRange / Unique held blank rows.
+    * The header row is read to its last used cell in one Range.Value,
+      not cell by cell across all 16,384 columns.
+    * No error is swallowed or left in Err. GetVals' On Error Resume Next stayed on to
+      its end; after SetFiltersColumns the key array was 0-based (Split) and GetVals'
+      ReDim Preserve c(1 To ...) raised error 9, swallowed but left in Err - so Remove,
+      Refresh and every GetVals after a sort returned with Err.Number 9 (traced). The
+      key array is now always 1-based and holds key columns only.
+    * Unknown column: error 5 "No column ... in the table on <sheet>"
+      from Item (also for a position out of range, was 9), AddSortField,
+      SetFiltersColumns, RemoveDates (did nothing), RemoveDuplicates.
+    * FindVal works on a copy: it wrote "*" into the caller's array for
+      every empty value. Values pair with key columns by position
+      whatever the array's lower bound; a single value is accepted; more
+      values than keys raise error 5; no keys log a warning and return
+      Nothing.
+    * SearchWithin: PartialSort sorts Rng by the given sheet column. It
+      passed the column number to SetFiltersColumns as a position in
+      Cols - right only for a table starting in column A - and replaced
+      the key columns. It now leaves them, and marks the data as not
+      sorted by them. A number to find, or an error value in the first
+      or last row, raised a type mismatch (13). Find always gets
+      MatchCase:=False and SearchOrder (they persist from the user's
+      last Find otherwise).
+    * SetFiltersColumns: Orders may be a Variant array (assigning it to
+      an XlSortOrder() array was a type mismatch); missing, Empty or 0
+      is xlAscending. Without ColsNames it sorts again by the last keys
+      (it split "" and raised error 9 when none were set; now logs a
+      warning). Keys on a repeated header (Name2) sort the right column.
+    * The private Sort rebuilt from the table's own sort fields (it used
+      whatever the sheet held); the unused WithHeaders parameter is gone.
+    * AddSortField: the same column twice updates its order (was error
+      457, duplicate key); the sort key is the data cells, not the header
+      plus extra rows.
+    * InsertToCell: parameter Val renamed NewValue (Val is a VBA
+      function); a new column without DefaultValue stays empty (assigned
+      a Missing Variant).
+    * InsertFormula: CellOf uses rStart + 1 (was row 2), ColOf rStart + 1
+      to rMax (was UsedRange.Row + 1), the new header goes to rStart (was
+      UsedRange.Row); tokens match header names without case;
+      FormulaToAdd is ByVal (the caller's variable came back changed).
+    * Remove KeepMode keeps rows above the header: it deleted from row 2.
+    * RemoveDates rewritten: sorts the data rows (not UsedRange, with a
+      header guess) by the date column and deletes rows strictly before
+      (after) the date, by day; every row on the date stays, whatever
+      its time. It kept only the last (first) row of that date, deleted
+      the others, treated the nearest date found as kept although it was
+      on the delete side, deleted row 2 itself when the date was there,
+      ignored BeforeDate for a single row, and hard-coded row 2.
+    * RemoveDuplicates: "All" used Cols.Columns (error 438 - a
+      Collection has no Columns); an array raised a type mismatch on
+      ColArr = "All"; ExcludeMode sized from UsedRange and read headers
+      from row 1. Now "All", comma-separated text, arrays and
+      ExcludeMode work, on the data rows only. Hdr removed: it was
+      unused, the range never includes the header.
+    * Logs through a private LogIt to Tools_Log's WriteLog, or the
+      Immediate window with NO_TOOLS_LOG = 1.
+    * Tests (one or more checks per issue of the closer look, filters and date groups;
+      .xlsm and .xlsb builds, Debug > Compile, all PASS).
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was Table); house documentation added
+    * uses of class TableColumn retyped XlTableColumn (class renamed)

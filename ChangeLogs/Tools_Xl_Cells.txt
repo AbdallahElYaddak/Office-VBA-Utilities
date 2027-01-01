@@ -1,0 +1,132 @@
+Tools_Xl_Cells - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v3.1 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v3.0 - 26-10-23
+    * ClearNamesLike matches its pattern against the bare name (without
+      "Sheet!"), ignoring case, as DeleteNames does: "dash_*" now also
+      clears sheet-scoped names (Sheet1!dash_a) and other cases (Dash_A);
+      a pattern written with the sheet ("Sheet1!dash_*") no longer
+      matches. Its Sh keeps its meaning: ranges that lie on that sheet.
+    * nkQueryRanges covers ExternalData_* only. *!import_* names (a
+      source-project convention) belong to no kind now, so nkAll and
+      nkAllWithUnused leave them; DeleteNames(nkAny, "import_*") still
+      deletes them.
+    * Docs: SetListValidation's list text takes "," whatever the Windows
+      list separator; ClearNamesLike's Sh (where the range lies) and
+      DeleteNames' Sh (the name's scope) are told apart in both blocks.
+    Why: his choices after the 2.0 promotion (26-10-23), including the major version (a
+    sheet-qualified pattern silently stops matching). Measured under the Excel harness
+    with the Windows list separator set to ";" (by him; Excel reported ";"):
+    Validation.Add with "Low,Medium,High" gives three items (Excel shows
+    "Low;Medium;High"); with "Low;Medium;High" it gives one item; SetListValidation's
+    array, text and range forms all accept "Medium". NO_TOOLS_LOG = 1, set by him in a
+    project without Tools_Log: 2.0 compiled and its LogIt (and Tools_Arrays 4.3's) wrote
+    the expected lines to the Immediate window.
+
+v2.0 - 26-10-23
+    * Renamed: Match -> XlMatch, RemoveDuplicates -> RemoveDuplicateRows,
+      AddValidationFromList -> SetListValidation, DeleteBadNames ->
+      DeleteNames (Public). manifest.json carries the renames, so an
+      update rewrites callers.
+    * Timestamp moved to Tools_Log 2.15 as LogElapsed (with Tools_Boost's
+      PrintTimer as LogLap): it logs through WriteLog and writes nothing
+      until EnableLogTimers. Recorded as "removed", not "renamed", in
+      manifest.json: a rename rewrites every bare Timestamp in a file,
+      variables and rs!Timestamp fields included (vbu skips only names
+      after a "."), so callers are pointed at it by a warning instead.
+    * Moved to Tools_Arrays 4.3: FindAll, MaxIfArr, MaxIfsArr (pure VBA,
+      Host Any). MaxIfArr / MaxIfsArr return Empty for no match.
+    * Removed: Sleep (Public kernel32 Declare, unused here), Rs (Public
+      Const 3), MatchOld (Match covers it), MaxFEvent / getArrX /
+      FEventsOrder (always raised error 91), getSheetByCodeName, GetUnique.
+      No Dictionary or ShDash dependency is left.
+    * Public now: TrimAll, GetValsOfCol, GetFiltersOfSh.
+      - TrimAll trims text constants only; numbers, dates and formulas are
+        left alone (it rewrote the whole used range as values: under the
+        harness a =1+1 cell lost its formula). FormulasToo trims text
+        results of formulas too, replacing them by values.
+      - GetValsOfCol reads from the header row + 1 to the last used row
+        (was row 2 to UsedRange.Rows.Count), finds the column within the
+        rows' full width, always returns a 2D array, Empty when the
+        header is missing.
+      - GetFiltersOfSh declares its array with Dim and returns Empty when
+        the sheet has no AutoFilter (was error 91) or no filter is on.
+    * DeleteNames(Kinds, NameLike, Sh, Wb, ListOnly) As Collection:
+      NameKind flags (nkBroken, nkExternal, nkErrorValue, nkHidden,
+      nkQueryRanges, nkPrintSettings, nkAll, nkUnused, nkAllWithUnused;
+      nkAny = pattern only, refused with "*"), a Like pattern on the bare
+      name ignoring case, Sh = names scoped to that sheet, ListOnly to
+      preview. nkUnused searches formulas, names, validation, conditional
+      formats, charts, pivot caches, controls, shapes, hyperlinks, Power
+      Query and VBA; skipped with a warning when the VBA project cannot
+      be read; deletes hidden names only with nkHidden; print names only
+      through nkPrintSettings.
+    * ClearNamesLike(s, Sh, Wb): Sh replaces the hard-coded ShDash sheet
+      (omitted = every sheet); it no longer deletes #REF and *!import_*
+      names as a side effect; names that are not ranges are skipped
+      instead of raising.
+    * KeepOnlyTheseColumns did nothing: it copied the wanted columns to
+      the right of the used range and then deleted the columns right of
+      the original used range - its own copies; with Mandatory = False it
+      returned at once. Now: unwanted columns deleted in one call, kept
+      ones moved into the listed order with Cut + Insert (formats and
+      formula references follow). ValuesOnly:=True reads and writes the
+      values once instead (formats stay put, formulas become values).
+    * HeaderRow (0 = the used range's first row) added to
+      RequiredColumnsExist, KeepOnlyTheseColumns, HideUnusedColumns.
+      Headers compare whole-cell, case-insensitive, without Range.Find:
+      Find picked up the user's last LookIn / MatchCase settings and read
+      * and ? as wildcards.
+    * RemoveFiltersFrom / ResetFilter(Target): a Worksheet, ListObject or
+      Range; every table on a sheet (was ListObjects(1) only); no error
+      left in Err.
+    * AddComment: Separator (default one blank line); a new comment no
+      longer starts with two blank lines (the empty old text was joined
+      in); every cell of the range handled.
+    * Overrite -> Overwrite in AddComment and AddToCell.
+    * AddToCell: every cell; an error value counts as empty (was error 13).
+    * HighlightIfMissing: an error value counts as filled (was error 13).
+    * GetCol: no error 13 left in Err; AddIt writes in row r after the
+      row's last filled cell (was relative to UsedRange, at the
+      CurrentRegion's row).
+    * RemoveDuplicateRows compares the range's own columns (counted from
+      column A before) and passes the column array as (Cols).
+    * HideUnusedColumns compared the last header's column number with
+      UsedRange.Columns.Count (a count): with the used range starting in
+      column B the last untitled column survived, from D on nothing was
+      deleted. Now the last used column number. One App throughout; an
+      existing AutoFilter is no longer toggled off.
+    * ListNames uses Wb when given; GetRangeName's error trap no longer
+      covers the rest of the loop.
+    * SetListValidation(Target, Source, AllowBlank) As Boolean: Source a
+      Range in the same workbook, a 1D array or list text; refuses
+      another workbook's range and lists over 255 characters.
+    * Errors logged through LogIt (Tools_Log 2.14, SourceIsLibrary:=True)
+      instead of swallowed by On Error Resume Next.
+    Why: the closer look before promotion from Pending (26-10-23); every choice above is
+    his (rename targets, Empty for no match, HeaderRow, the NameKind members, Option B's
+    move to Tools_Arrays). Measured under the Excel harness (Excel 16, 26-10-23): v2.0
+    passes every check. The v1.0 control run showed: FindAll skipped element 0 of
+    Array(...); MaxIfsArr without OnceMode raised 13; MaxIfArr gave 0 for both "index 0"
+    and "no match"; a new comment started with two blank lines; AddToCell,
+    HighlightIfMissing raised 13 on #DIV/0!; GetCol left Err 13 set;
+    RequiredColumnsExist took "Na*" as matching "Name"; KeepOnlyTheseColumns returned
+    True and left the sheet as it was; HideUnusedColumns with the used range from B
+    deleted one of two untitled columns; RemoveDuplicates raised error 5.
+    KeepOnlyTheseColumns, 20000 rows x 30 columns keeping 10 in a new order: v1.0's
+    copy-and-delete 0.47 s (changing nothing), delete + cut/insert 0.68 s, ValuesOnly
+    0.36 s. DeleteNames nkUnused on 300 names over 5 sheets with 10000 formulas: 1.5 s.
+    SetListValidation: with list separator "," a joined "Low,Medium,High" list accepts
+    "Medium" as one item; other separators are untested. 2.0
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was CellsModule); house
+      documentation added

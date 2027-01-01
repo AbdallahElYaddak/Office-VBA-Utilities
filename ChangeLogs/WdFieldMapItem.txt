@@ -1,0 +1,70 @@
+WdFieldMapItem - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.5 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.4 - 26-10-25
+    * A content control inside the cell the label lookup reads gives that
+      cell's whole text, not the control's (ControlInLabelCell,
+      LabelValue). Since Tools_Wd_MappedControl 2.6 controls are read from
+      Excel at all, and the control wins: where a user
+      had typed a unit after the control in the same cell, the value came
+      back without it (seen in client documents, 26-10-25). A control elsewhere -
+      not in that cell, or a field with no label or a paragraph or column
+      lookup - is still read from the control.
+
+v2.3 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.2 - 26-10-24
+    * BelowTable added: a table lookup also takes the paragraphs after
+      the label's table (text typed under the table, cell left empty),
+      up to the next table, joined to the cell's value with Separator.
+      In some client documents the cell was empty and its text typed as
+      paragraphs between that table and the next, so it was missed. Labels of the
+      map do not end the text: a first version stopped at a paragraph
+      starting with one, and cut a text at a word that only begins
+      like a label - measured under the
+      harness 26-10-24.
+
+v2.1 - 26-10-23
+    * Lookup (wflRightOrBelow, wflRight, wflBelow, wflParagraph,
+      wflColumn), Offset, Paragraphs, After and WholeCell added
+    * A table lookup takes the first match of its label that is inside
+      a table (it gave up when the first match was outside one)
+    * Values with several lines or cells are joined with the map's
+      Separator
+    * Labels, After texts and controls the map knows are absent from
+      the document are not looked up (WdFieldMap.HasText, HasControl)
+    * A label search that stops moving forward ends (it could loop
+      forever after a match at a cell end). Seen under the harness on
+      26-10-24: one comprehensive note never finished its CONSTITUTIONAL
+      column lookup; each search now starts afresh after the last match.
+    * wflColumn reads a table's cells once per document and tells
+      ticked boxes by their symbols, not their controls: a ticked box
+      shows U+2611, U+2612, U+229E or U+22A0, an empty one U+2610.
+      Reading each cell's controls cost one call to Word per control.
+    * wflParagraph also finds a label at the start of a paragraph inside
+      a table cell ("Date of Visit:06-Sep-22"), and then takes only the
+      rest of that paragraph. wflColumn gives a row merged across the
+      table to the heading it starts under.
+
+v2.0 - 26-10-23
+    * Into the library from Pending as WdFieldMapItem (was ReportField,
+      from a client workbook)
+    * Right falls back to the cell below when its label is missing, its
+      cell is empty or holds another label (Below no longer overrides
+      Right)
+    * Content controls read and written through Tools_Wd_MappedControl
+      (source: one with a real value, not its placeholder)
+    * FindValue added; FillUsing returns True when it filled the control
+    * A label outside a table is skipped instead of raising; cells are
+      reached with Table.Cell, so merged cells no longer raise
+
+v1.0 - Original version (date unknown), as ReportField

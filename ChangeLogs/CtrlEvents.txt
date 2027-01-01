@@ -1,0 +1,133 @@
+CtrlEvents - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.0 - 26-12-28
+    * The red "*" (label req<Name>, or " *" in a Frame's caption) is gone.
+      A required field is pale red with a red border until it is valid,
+      from the moment the form opens; needs CtrlEvent 6.0.
+    * Required fields that follow each other get a dark red frame titled
+      "REQUIRED" (labels reqBox<n>, reqTag<n>), drawn by MakeRequired.
+      New RefreshRequiredFrames draws them again after a layout change.
+    * Each text box and combo box of a group is marked by its own value;
+      the OK buttons still go by the group.
+    * InvalidBackColor defaults to CtrlEvent's pale red (it was vbRed).
+
+v3.1 - 26-12-18
+    * SetDate, SetTime, SetDateNTime and GetDateNTime take a control as a date or time
+      part only when its 3rd letter is lowercase (PartPrefix). A label beside the date
+      box (lbDueDate) was written as the date and raised 438, leaving the box empty.
+      Why: the class runs under Option Compare Text, so the "D" of lbDueDate matched the
+      date prefix "d". One project's frmCreateTask (lbDueDate + tbdDueDate) logged "Due
+      date not read as yyyy-mm-dd" for a good date, and its box got the raw server text.
+      Measured (Excel 16 under the harness): with 3.0, SetDate on a group holding
+      lbDueDate raised 438 and left tbdDueDate empty, while a group with no label was
+      filled; with the patch, both were filled and the SetTime, SetDateNTime and
+      GetDateNTime cases gave the same values as before. Any control with a two-letter
+      prefix and a base name starting with D, H, M or T (cbDueDate, frTime) was taken
+      the same way; only the label case was run.
+
+v3.0 - 26-12-18
+    * The deprecated form hook SpecialValidations is no longer called; handle the
+      SpecialValidations event. Needs CtrlEvent 5.0, which drops its own hooks (Browse,
+      CBUpdated, CtrlKeyDown, CtrlMouseDown, CtrlMouseUp, CtrlEventOpenLink). Measured:
+      CheckOk raised the event, and a form's Public SpecialValidations was not called.
+    * OpenLink's Handled no longer stops anything (no hook follows). It
+      stays in the event so the handlers written for 2.8 keep compiling.
+
+v2.8 - 26-12-18
+    * Typed events for a WithEvents owner: Browse, CBUpdated, CtrlKeyDown,
+      CtrlMouseDown, CtrlMouseUp, SpecialValidations and OpenLink, raised by Friend
+      Raise* procedures that CtrlEvent 4.2 calls; SpecialValidations is raised by
+      CheckOk. Why: the late-bound hooks are called under On Error Resume Next, so every
+      error, one inside the form's own hook included, was swallowed with nothing logged.
+      An event needs no such guard (an absent handler is simply not called), and
+      OpenLink ends CtrlEventOpenLink's cross-project Application.Run trap. Decided
+      26-12-17 with DocEvents, which uses the same style. OpenLink carries ByRef
+      Handled: CtrlEventOpenLink is one hook for the whole project, so a form that moves
+      to the event cannot remove it, and the link would open twice. The Raise*
+      procedures have no error trap: an error a handler lets out never comes back to
+      them. Measured on a UserForm in Excel: VBA showed "Run-time error '5'" in the
+      handler, also when the control was changed from code with On Error Resume Next
+      active; the same in Word. So the header asks each handler to trap its own errors.
+    * The late-bound form hooks are deprecated, still called after their event; removal
+      comes with the next major version. Unlike CtrlEvent's hooks, the events reach the
+      form for controls inside a Frame. Why: Add sets each wrapper's hook target to
+      Ctrl.Parent, which is the Frame for a control inside one; the hook call then
+      fails, unseen. Measured: a button inside a Frame raised Browse but never reached
+      the form's Browse hook, by a posted click and by Value = True; a button on the
+      form reached both. Not fixed here, since the hooks are on their way out; MultiPage
+      pages not tested.
+
+v2.7 - 26-12-03
+    * Errors go to Tools_Log's WriteLog through a private LogIt (the Immediate window
+      with NO_TOOLS_LOG = 1), not Debug.Print only. The 12 error handlers (Parent,
+      CollectAllControls, MakeAllRequired, MakeRequired, MakeEvRequired, MarkInvalid,
+      GrayOut, IsValid, CheckOk, GetRelated, ParseDateText, GetDateNTime) printed to the
+      Immediate window only, so a failed validation that kept a form's OK button
+      disabled left nothing in the log. Needs Tools_Log 2.14 or later, or NO_TOOLS_LOG =
+      1, as CtrlEvent.
+    * BuildDateTime (so GetDateNTime) returns Empty, with a warning, for a date or time
+      part it cannot read. Under its On Error Resume Next a bad date came back as
+      30-12-1899 plus the time, and a bad time as the date at midnight; one project's
+      Create Meeting / Notification forms sent those on to the server and Zoom. Empty is
+      the value callers already handle for a blank group.
+
+v2.6 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.5 - 26-10-24
+    * CalendarShowTime property added (default True): False opens
+      CtrlEvent's date picker without its clock (frmETRcalendar 3.1)
+
+v2.4 - 26-10-22
+    * The required "*" label AddAsteriskLabel creates is transparent (BackStyle fmBackStyleTransparent). It was
+      opaque in the system button-face colour, so on a form painted another colour (one project's
+      FormBackColor) each * sat in a grey box, and where the * overlapped the end of its label it hid that
+      text. The procedure block now also says the label is measured once: the form's fonts must be final before
+      MakeRequired. Why: one project's frmCreateMeeting called MakeRequired before FormStyler.FormatUserForm,
+      whose AllFonts then widened every label, so the * landed on the last letters. The six forms that did so
+      were reordered there. Compiled in the add-in under the Word harness, 26-10-22.
+
+v2.3 - 26-10-15
+    * DateFormat property added (Public Let/Get; default "" keeps the old behaviour).
+      When set, SetDate and SetDateNTime write the date with Format(d, DateFormat), and
+      GetDateNTime reads the date control's digit groups in DateFormat's day/month/year
+      order through the new private ParseDateText, which ignores the separator and
+      rejects an impossible date (31 Apr, month 13) instead of rolling it over. Why:
+      BuildDateTime read the date text with DateValue, by the PC's own day/month order.
+      One project's forms fill the date boxes in "m/d/yyyy" (its DateFormat, and the
+      calendar picker's), so on a day/month PC "10/5/2026" came back as 10 May - for
+      every day up to the 12th; later days happened to come out right because DateValue
+      swaps an impossible month back. That date became a meeting's start and end on the
+      server and an alert's send date (one project's frmCreateMeeting,
+      frmCreateNotification). Tested in Word, 26-10-15: 13 ParseDateText cases.
+
+v2.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v2.1 - 26-09-24
+    * House documentation added: banner rewritten in the house format
+      (Module, Library line, Author, Host and Project supplies in
+      Dependencies), Option lines moved above the banner, and a full
+      comment block (Purpose, Parameters, Returns, Usage) on every
+      procedure, including the four date/time procedures that had none.
+      Dependencies corrected to what the code uses: the validation
+      constants are Private Consts in this class, so Global_Constants is
+      not needed, and nothing here calls UserForm_Calendar. No code
+      changed.
+
+v2.0 - Nov 2025
+    * Added comprehensive documentation
+    * Split large procedures into smaller functions
+    * Added proper error handling
+    * Moved constants to Global_Constants
+    * Removed dead commented code
+    * Expanded compressed single-line procedures
+    * Improved Class_Terminate cleanup
+
+v1.0 - Original version

@@ -1,0 +1,85 @@
+Tools_Plone - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.7 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.6 - 26-12-30
+    * PloneUploadFile with Overwrite replaces the File of the same
+      title: it did not find a name with a space, so it added another
+      File, and one it did find sent the update to the folder
+    * PloneUploadFile with Overwrite uploads nothing when the folder cannot be listed,
+      and looks past the folder's first 25 items Why: it compared the title with the
+      file name in lower case and with "_" for each space, though it stores the plain
+      name as the title, and it passed PloneUpdateFile the folder's path. Found when one
+      project's MS Project button uploaded its PDF.
+
+v2.5 - 26-12-28
+    * PloneUploadFile waits up to 60 s for a new file under 10 MB, as PloneUpdateFile
+      does (was 2 s: a slow site read as a failed upload) Why: it passed no Timeout, so
+      the request got the 2 s default. Against a local server that took 2.5 s or more to
+      answer, it returned 408 while the server stored the file.
+
+v2.4 - 26-12-24
+    * PloneRequest: new optional ExpectedStatus, passed to HttpRequest (Tools_Http 1.2):
+      that status is logged as INFO, not as an ERROR Why: the Zoom check of one
+      project's Meeting Notes gets a 404 for a meeting that has not ended yet, an
+      ordinary answer, and the log showed it as an ERROR (Word Log 26-12-24, 05:50:00
+      and 07:24:15).
+
+v2.3 - 26-12-18
+    * PloneDownloadFile's file-name lookup takes a null file, image or parent as missing
+      (IsObject) instead of failing on it with error 13 Why: plone.restapi sends an
+      empty field as null (one project's action_items-8 had related_members, notes and
+      private_notes null, 26-12-18), and indexing a null raises 13 (measured under the
+      Excel harness). The old IsEmpty test let a null through. Whether file, image or
+      parent can be null in a real answer was not checked; the change keeps every
+      non-null case as it was.
+
+v2.2 - 26-12-03
+    * PloneDownloadFile (SaveDownloadedFile) returns "" and logs an error when the
+      download body is empty, cannot be written to the stream, or the file-name lookup
+      fails (no answer, a status other than 200, an empty name). Before, it ran under On
+      Error Resume Next: a failed Stream.Write still saved a 0-byte file and returned
+      its path as a good download, and a failed lookup saved the file under "%TEMP%\"
+      with no name. Found in a review of the logging.
+
+v2.1 - 26-11-05
+    * PloneDownloadFile requests the file through ++api++, like every other Tools_Plone
+      call (it used the plain path, "/noapi/"); so does SaveDownloadedFile's file-name
+      lookup. No change in what callers get: with the Accept: application/json header
+      PloneRequest always sends, a members-only Plone answers a refused credential with
+      401 on both paths (measured on a project site, 26-11-05; without that header the
+      plain path answers 302 to the login form), and a valid download returns the same
+      bytes (an image on a Plone site, through both versions of this module under the
+      Word harness: same size and SHA-256).
+
+v2.0 - 26-10-24
+    * The HTTP half moves to Tools_Http: PloneRequest builds the Plone
+      path and calls HttpRequest, which sends it, logs the status and
+      runs the 401 retry. The HTTP_* constants are Tools_Http's.
+    * IPloneAuth is now IHttpAuth (PloneSetAuth, PloneAuthProvider);
+      Resolve gets the request's path instead of Resource and
+      FolderPath
+
+v1.0 - 26-10-24
+    * The generic half of one project's API_Plone 3.1: UseAPI -> PloneRequest,
+      CreateBody -> PloneBody, GetAPIContent -> PloneGet, CreateAPIContent ->
+      PloneCreate, UpdateAPIContent -> PloneUpdate, DeleteAPIContent -> PloneDelete,
+      CheckAPIFolder -> PloneCheckFolder, CreateAPIFolder -> PloneCreateFolder,
+      GetAPIFolder -> PloneSearch, ResetAPIPassword -> PloneResetPassword, UploadAPIFile
+      -> PloneUploadFile, UpdateAPIFile -> PloneUpdateFile, DownloadAPIFile ->
+      PloneDownloadFile, GetAPIDocumentName -> PloneFileName, UpdateAPIFileWorkflow ->
+      PloneTransition, GetAPIFileWorkflowTransitions -> PloneTransitions
+    * Credentials through IPloneAuth (PloneSetAuth, or the project's PloneAuthProvider)
+      instead of one project's globals, registry and credential modules
+    * PloneDownloadFile: ToFolder (a folder, default %TEMP%) replaces
+      ToTemplatesFolder
+    * Public HTTP_* status constants (were one project's Global_Constants)
+    * PloneBody no longer treats values with a file prefix ("...File:<path>") as files
+    * PloneFileField (was API_Plone's Private FileAsDic) is Public: a
+      local file as a body's file field

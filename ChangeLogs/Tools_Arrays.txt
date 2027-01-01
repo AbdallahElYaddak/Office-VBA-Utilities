@@ -1,0 +1,230 @@
+Tools_Arrays - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v5.2 - 26-11-17
+    * Every sort is a stable bottom-up merge sort (was a quicksort):
+      as fast or faster on every input timed, about 10x on sorted
+      input. Same order as before for 2D sorts and SortDictionary.
+    * Sort1DArray: values that compare equal ("Name" and "NAME", or
+      Empty and 0) keep their original order; they could come out in
+      any order before.
+    * How: MergeSortIndex (2D, SortDictionary) and MergeSortValues (1D)
+      order an index vector by merging sorted runs of 1, 2, 4, ...
+      positions, from the index into a buffer and back in turn; two runs
+      already in order are copied without comparing further. A tie
+      takes the left run, so CompareRows lost its row-number tie-break.
+      Sort1DArray now sorts an index over the input and copies each
+      value out once. Gone: QuickSortIndex, InsertionSortIndex,
+      QuickSortValues, InsertionSortValues, SwapLong and
+      SORT_INSERTION_CUTOFF (all Private). One Long buffer of n is
+      the extra memory (400 KB at 100,000 rows).
+    * Measured under the harness 26-11-17 (Excel 16.0), the sort step at
+      100,000 rows, quicksort then merge: 2D random text 1852 / 1770 ms,
+      already sorted 1326 / 135, reversed 2394 / 960, organ pipe
+      (rising then falling) 5420 / 606, one value in every row
+      1322 / 132, three keys 2985 / 2692. 1D random text 1640 / 1599,
+      sorted 1153 / 155. The one input where the quicksort won: 1D
+      numbers with 100 distinct values, 762 / 908 ms (19% slower).
+      Insertion-sorting runs of 16 first was tried and not kept: never
+      clearly faster, slower on reversed and organ-pipe input.
+    * Checked against v5.1 on 276 fixed cases of the public functions
+      (1- and 0-based, header rows, sub-ranges, both directions,
+      RemoveDuplicates, String() input, Empty/Null/Date/Boolean among
+      numbers): every 2D and SortDictionary result identical; 1D results
+      differ only in the order of tied values. v5.1's Sort1DArray kept
+      tied spellings in input order in 14 of 24 cases, v5.2 in 24 of 24.
+
+v5.1 - 26-11-17
+    * SortDictionary added: sorts a Dictionary (the class or a
+      Scripting.Dictionary) in place, by key or by item, in the
+      order of the other sorts here; ties keep their order.
+    * How: the keys (or items) go into a one-column work array and the
+      existing QuickSortIndex orders an index vector over it; the
+      dictionary is then emptied and the pairs added back. Takes any
+      object with Count, Keys, Items, RemoveAll and Add, so no new
+      dependency. Object keys (by key) and object or array items (by
+      item) are logged and raise error 13 before anything is moved.
+    * Dictionary 1.5.0's SortByKey and SortByItem give the same order
+      (checked on 500 mixed pairs, both directions, by key and by item).
+    * Measured under the harness 26-11-17 (Excel 16.0), 100,000 random
+      text keys: 3.2 s on the Dictionary class, 2.7 s on a
+      Scripting.Dictionary.
+    * Slow case, not caused by the sort: a Scripting.Dictionary takes
+      very long to Add large numeric keys (30,000 Longs from 10,000,000
+      up: 9.2 s; the same count from 0 up: 0.08 s; measured from
+      PowerShell, no VBA). Rebuilding such a dictionary costs as much
+      as building it did.
+
+v5.0 - 26-11-15
+    * Empty and Null are numeric in comparisons, both worth 0. IsNumericType accepts
+      vbEmpty and vbNull, and the numeric branch of CompareValues converts through a new
+      private ToDouble, because CDbl reads Empty as 0 but raises error 94, Invalid use
+      of Null, on Null (measured under the harness 26-11-15). Until now both rendered as
+      an empty string and took the StrComp branch, so against numbers they sorted ahead
+      of every negative value: Sort1DArray(Array(-5, Empty)) put Empty first, where
+      v2.0's comparison coerced it to 0 and put it after -5. Against text nothing
+      changes - still an empty string, still first. Null and Empty and 0 now compare
+      equal, so RemoveDuplicates folds them into one element.
+    * Sort1DArray with RemoveDuplicates returns an array based at the
+      input's LBound. It allocated 1 To n whatever came in, so a 0-based or
+      -10-based array came back 1-based while the plain sort kept the
+      input's bound - the same call answered two different ways depending
+      on one argument. A caller that relied on the 1-based result reads
+      LBound of the result now.
+    * ArrToDict's note on case reworded. It called "A" and "a" two distinct
+      keys and the difference from ArrToColl a deliberate asymmetry; they
+      are two different values, which is what the function is for, and the
+      Dictionary's own CompareMode is what judges a duplicate. Comment
+      only, no code changed.
+
+v4.4 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v4.3 - 26-10-23
+    * FindAll, MaxIfArr and MaxIfsArr added, moved from Tools_Xl_Cells
+      (Pending, was CellsModule) when that module was promoted.
+      - FindAll reads Vals from its lower bound (element 0 of Array(...)
+        was skipped) and the first column of Arr from its lower bound.
+      - MaxIfArr and MaxIfsArr return Empty when nothing matches (0 was
+        also a valid index); non-numeric X values are passed over; no
+        +/-9e9 starting values.
+      - MaxIfsArr is plain VBA now (Host Any): Min2DArrayValue /
+        Max2DArrayValue in place of WorksheetFunction, and OnceMode stops
+        at the first matching row instead of calling MATCH. OnceMode
+        defaults to False (left out it raised error 13).
+      - Text compares case-sensitively, as in Tools_Xl_Cells, despite this
+        module's Option Compare Text (SameValue).
+
+v4.2 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v4.1 - 26-10-21
+    * ToStr and CollExists (+ ObjectEquals) moved here from Tools_Utilities 3.6
+
+v4.0 - 26-10-21
+    * Filter2DArray (and its wrapper Filter2DArr) returns Empty when no
+      row is kept. It used to return the whole input - and, for
+      DimensionToFilter = 1, that input transposed, because the early
+      exit skipped the transpose back. When only header rows are kept
+      (HeaderRowCount) the result is just those rows, as before.
+    * Filter2DArray's result runs from the source's lower bound to
+      lower bound + kept - 1. It used to end at the kept count, which for
+      a 0-based array left one empty trailing record (kept in v3.0 to
+      match v2.0) and for other lower bounds could be outright wrong.
+    * ItemsToArray added: the items of a Collection or Dictionary as a
+      1-based Variant array, types kept and objects copied with Set.
+      Empty or Nothing input gives Array() (UBound -1).
+    * CollToArr unchanged: it stays the String version (for Join and
+      Dim a() As String callers), and its comment block now points to
+      ItemsToArray for keeping types. Making it keep types was weighed
+      and declined (26-10-21): a String() caller would hit error 13 at
+      run time, and it would duplicate ItemsToArray.
+    * Docs: the banner and CompareRows said the stable quicksort gives
+      output identical to v2.0's exchange sort. It does not: that sort
+      was not stable (rows [2a, 2b, 1] sorted on the number came out
+      1, 2b, 2a; v3.0 gives 1, 2a, 2b). The v3.0 entry's "same order as
+      v2.0" is wrong for tied rows; it is left as written.
+    Why: the review of ArrModule from Modules.xlsb (26-10-21), a pre-v2.0
+    copy of this module, recorded as older. Its DictCollToArr did this
+    job through .Item(i), which on a Dictionary only works through
+    Dictionary.cls's numeric-index fallback (not on the native path),
+    dropped objects (no Set) and returned Empty for an empty input;
+    ItemsToArray replaces it. The Filter2DArray return is a behaviour
+    change callers must react to (manifest.json "breaking"): a no-match
+    result is no longer an array, so test IsEmpty before UBound.
+
+v3.6 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v3.5 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v3.4 - 26-09-27
+    * Dependencies: the Dictionary line in the house form, naming
+      the procedures that use it. No code changed.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError).
+
+v3.3 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v3.2 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+    * Library and Host lines added to the banner.
+
+v3.1 - 26-09-24
+    * Option lines moved above the banner, per the house layout.
+    * Usage added to the comment blocks of the private helpers and
+      the legacy wrappers. No code changed.
+
+v3.0 - 26-09-18
+    * Sorting rewritten as a median-of-three quicksort with an
+      insertion-sort cutoff and recursion on the smaller partition,
+      replacing exchange sorts that always ran n(n-1)/2 comparisons.
+      Ties break on original row order, so ordering matches v2.0 and
+      the sort stays stable.
+    * Sort2DArray orders an index vector and materialises the output
+      once, instead of swapping whole rows element by element with two
+      IsObject tests per column per swap.
+    * Sort2DArrayMulti sorts once against a composite key comparator.
+      Sort2DArrayRespect is deleted along with its per-group re-sorts,
+      each of which had copied the whole array in and back out.
+    * Collections are walked with For Each rather than Coll(i). Indexed
+      access walks the linked list from the head, so CollToArr,
+      CollTo2DArr and CollToDict were quadratic; CollToDict walked it
+      twice per item.
+    * ArrToColl detects duplicates with a Dictionary lookup instead of
+      letting Collection.Add raise and clearing Err. Its CompareMode is
+      TextCompare to match Collection's case-insensitive keys, while
+      ArrToDict keeps its case-sensitive Exists test, so each function
+      de-duplicates exactly as it did before.
+    * ArrToJSON assembles through Join instead of repeated string
+      concatenation, escapes each header name once per call rather than
+      once per cell, and caches its bounds.
+    * EscapeJsonString hands back unchanged input after a binary InStr
+      scan instead of always running five Replace passes, and names
+      vbBinaryCompare explicitly on the escapes and the line Split.
+      Module-level Option Compare Text is deliberately unchanged, so
+      string ordering and Like stay case-insensitive for callers.
+    * Sort1DArray de-duplicates with a single ReDim Preserve at the end
+      rather than one per unique element.
+    * Filter2DArray evaluates each row's match once into a flag array
+      instead of twice, and skips Like for patterns with no wildcards.
+    * FindExtreme2D tests candidates with IsNumeric rather than raising
+      and clearing an error on every element, and hoists the min/max
+      branch out of the loop.
+    * Array parameters are ByRef. A Variant holding an array is deep
+      copied when passed ByVal, a cost MatchInArray paid once per column
+      through its recursion. No function here mutates its input, so
+      callers see no behavioural change.
+    * Mixed number/string keys now sort by text instead of raising a
+      type mismatch that abandoned the sort.
+    * Removed the commented-out MatchInArray stub left behind in v2.0.
+
+v2.0 - Refactored with proper error handling, documentation,
+       split large functions, fixed bugs, removed dead code
+
+v1.0 - Original version

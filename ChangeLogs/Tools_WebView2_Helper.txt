@@ -1,0 +1,38 @@
+Tools_WebView2_Helper - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.5 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.4 - 26-10-20
+    * Base64Decode made Private: WebHelpers has a Public Base64Decode (String result,
+      from a Variant) and this one returns Byte(), so a project holding both had one
+      name for two different functions; an unqualified call was ambiguous. Nothing in
+      the library or its projects called this one (only old upstream copies do), and
+      nothing inside this module calls it either - it stays for parity with upstream.
+
+v1.3 - 26-09-28
+    * FAILED made Private: Tools_MonitorInfo had a Public FAILED Sub,
+      and the duplicate name was ambiguous in a project holding both.
+      Nothing outside this module called it.
+
+v1.2 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v1.1 - 26-09-25
+    * Author and License lines credit tarboh with the upstream
+      GitHub URL. No code changed.
+
+v1.0 - 26-09-24
+    * Original code (tarboh, WebView2-For-Excel-VBA, upstream
+      module mWebView2Helper), vendored as Tools_WebView2_Helper
+      and documented: banner, a comment block on every procedure
+      (replacing the upstream <summary> comments), Japanese
+      (Shift-JIS) comments translated to English, file now pure
+      ASCII.
+    * #Error message translated to English. No other code changed.

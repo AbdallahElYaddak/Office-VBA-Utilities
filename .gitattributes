@@ -1,0 +1,11 @@
+# VBA files are stored byte-for-byte, CRLF included. An LF-only .cls imports
+# its header as code, so no checkout, zip download or `git show` may ever
+# hand back anything else. -text turns off EOL conversion; diffs still work.
+*.bas -text
+*.cls -text
+*.frm -text
+*.frx binary
+# A form's layout twin (Export-FormManifest.ps1 writes CRLF), kept as written
+*.layout.txt -text
+*.ps1 text eol=crlf
+*.py  text eol=lf

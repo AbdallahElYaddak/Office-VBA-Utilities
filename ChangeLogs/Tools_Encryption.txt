@@ -1,0 +1,59 @@
+Tools_Encryption - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.5 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.4 - 26-10-10
+    * E1 (LBound part): DPAPI_Encrypt and DPAPI_Decrypt point the input
+      DATA_BLOB at the array's first element, LBound, and count its
+      bytes from LBound to UBound; before, they took element 0 and
+      UBound + 1, which is wrong for an array not based at 0. The
+      CopyMemory targets are the functions' own 0-based arrays.
+    * E2: BytesToBase64 removes vbCr as well as vbLf from MSXML's output.
+    * E1 (numbers part): the DPAPI errors have their own range, apart
+      from the CNG functions' + 3 .. + 10: vbObjectError + 101
+      encryption failed (was + 1), + 102 "Nothing to encrypt" (was
+      + 2), + 103 "Nothing to decrypt" and + 104 "Decryption Failed"
+      (both were + 2). Messages unchanged. Banner lists every error
+      number; a caller testing for the old numbers must change.
+
+v1.3 - 26-10-08
+    * House documentation: Library line, Platforms, Dependencies in
+      the house form, and a comment block for every procedure.
+    * Declare branches switch on #If VBA7 instead of #If Win64: on
+      32-bit Office 2010+ the old #Else branch's Declares had no
+      PtrSafe, a compile error. DATA_BLOB is declared per branch, as
+      LongPtr does not exist before VBA7.
+    * DPAPI_Encrypt raises "Nothing to encrypt" for an empty string,
+      and DPAPI_Decrypt "Nothing to decrypt" for an empty or
+      unallocated array, instead of failing with subscript out of
+      range.
+    * DPAPI_FullTest removed (a test Sub showing a MsgBox; nothing
+      called it). The banner's Usage carries an equivalent round trip.
+    * Stray comment "(this is the one you are missing)" removed.
+
+v1.2 - Sep 2026
+    * Moved the CNG constants and Declare statements up into the
+      declarations section. v1.1 put them beside the code that uses
+      them, below four existing functions, and VBA allows nothing at
+      module level once a procedure has opened - the project would
+      not compile. This pass moves lines and changes no code.
+
+v1.1 - Sep 2026
+    * Added SHA-256, secure random bytes and Base64URL encoding - the
+      three pieces the PKCE exchange in API_WordLogin needs
+    * Took them from CNG (bcrypt.dll) rather than the .NET COM classes
+      WebHelpers reaches for: nothing in the add-in calls those, so the
+      route is unproven on a seat, and signing in must not depend on
+      whether .NET happens to be registered for COM. CNG needs
+      Windows 8 or later, which every seat running Word 2016+ has.
+    * Added this header
+
+v1.0 - Original version (Nov 2025)
+    * DPAPI encrypt / decrypt and Base64 conversion helpers

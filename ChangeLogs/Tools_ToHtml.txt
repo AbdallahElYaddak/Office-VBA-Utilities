@@ -1,0 +1,70 @@
+Tools_ToHtml - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.2 - 27-01-01
+    * Excel: the copy is made by new code, written from Microsoft's
+      documentation. With ImagesToo, formulas are now copied as their
+      values too, as without it.
+
+v1.1 - 26-11-22
+    * Word: the HTML ended with one empty paragraph too many. FormattedText of a range
+      that ends with a paragraph mark brings that mark into the new document, which
+      keeps its own final mark. The copy's last paragraph, when empty, is now deleted -
+      only when the source range ended with a paragraph mark. Found comparing one
+      project's agenda HTML before and after its move off GetAsHTML (an extra
+      <p>&nbsp;</p> at the end). Probe of 26-11-22: deleting the empty last paragraph's
+      range keeps the last real paragraph's style and alignment (Heading 1, centred),
+      also after a table; copying the range minus its last mark lost them. Test: Word
+      RunWordTests 30 PASS with a new check (a one-paragraph range gives one <p>); the
+      same check fails on 1.0 (control).
+
+v1.0 - 26-11-22
+    * New module: RangetoHTML, KillTemps and SetTempFolder from
+      Tools_Xl_OutlookMail 2.0, late-bound throughout (Office constants as
+      numbers, the host reached through Rng.Application), so it compiles
+      in any host. RangetoHTML (ByVal Rng As Object, ImagesToo, new
+      FullHtml) takes an Excel Range, a Word Range or a Word Document. It
+      replaces Tools_Wd_Utilities' GetAsHTML (removed in its 2.0) and
+      Pending's Tools_Wd_DocToHtml (row 18, closed as superseded).
+    * Word path: copies the source's paragraph and character style
+      definitions (font, paragraph format) into a new hidden document,
+      then the formatted text, and saves filtered HTML or, with FullHtml,
+      a full Web Page. FormattedText alone keeps custom styles and direct
+      formatting but gives a changed built-in style (Normal at 20 pt) the
+      new document's definition - GetAsHTML had that loss. Probe of
+      26-11-22 (Probe_WdStyles): FormattedText alone lost the 20 pt;
+      Copy + PasteAndFormat and the style copy kept it; InsertXML of
+      WordOpenXML lost it; Range.ExportFragment raised error 5460 in every
+      attempt. The style copy takes about 0.5 s, on a small document and
+      on one of 1,060 paragraphs alike, and does not use the clipboard.
+      The caller's document is never changed or closed (GetAsHTML closed
+      it by default; DocToHTM always did). The copy's window goes back to
+      Print Layout before it closes (Word opens the next new document in
+      the view of the last window closed).
+    * Files written as UTF-8 (Workbook/Document WebOptions.Encoding) and
+      read back with ADODB.Stream; Excel's ImagesToo path wrote in the
+      system code page before.
+    * The image folder is found under any name beside the .htm file
+      (Office names it in its own language, "_files", "-Dateien"...), and
+      KillTemps deletes it.
+    Tests (under the Office harnesses, Office 16): Debug > Compile in Excel and Word,
+    and in Access with Tools_Log and with NO_TOOLS_LOG = 1 (a control build without
+    either fails, as it must); Excel 38 checks, Word 29 checks, Outlook 16 driven from a
+    Word project 20 checks (an unknown eFrom, an invite, a Word document with a picture
+    mailed with EmbedImages in both formats, displayed and inspected), all PASS. Not
+    verified: how the mails render at the recipient (the outlook.com inbox did not sync
+    in an automation-started Outlook); the retry path. Real sends from Word, Gmail
+    account to outlook.com (two rounds, filtered and full Web Page): none left Outlook.
+    The filtered mails sat unsent in the outlook.com account's Outbox (the default
+    store), the full ones in the Gmail account's Outbox. Corrected 26-11-22: this entry
+    first said the filtered mail was sent and that FullHtml blocked sending - the check
+    watched only the Gmail Outbox. Delivery from an automation-started Outlook was not
+    achieved, in either format; cause not traced. Corrected 26-11-23: the stuck sends
+    were the Gmail account's expired sign-in in Outlook, not automation. After the owner
+    signed in again, a filtered send from Word (Gmail to outlook.com, EmbedImages) was
+    delivered in about 2 minutes, picture attached hidden with the Content-ID the body
+    links to; the mail stuck since 26-11-22 17:57 went out with it.

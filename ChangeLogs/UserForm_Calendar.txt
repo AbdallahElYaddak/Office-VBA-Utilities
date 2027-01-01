@@ -1,0 +1,54 @@
+UserForm_Calendar - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v5.0 - 26-11-17
+    * GetDateFormat renamed GetCalendarDateFormat. Tools_DateTime 2.0 has a Public
+      GetDateFormat (the same function, copied from here), and two in one project stop
+      it compiling: "Ambiguous name detected: GetDateFormat" at any bare call outside
+      the two (measured under the harness). His choice 26-11-17: copy and rename, not
+      move, so the calendar needs no other module. manifest.json renames the calls in
+      files that update.
+    * On a Mac it builds the pattern from what Format$ writes for "Short
+      Date" (ShortDateFromFormat, NumberAt), as there is no registry.
+      Checked on Windows: it gives the registry's pattern.
+
+v4.1 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v4.0 - 26-10-24
+    * StartTimer, EndTimer and TimerProc removed with the user32 timer:
+      frmETRcalendar 3.1 runs its clock on a SafeTimer.
+
+v3.0 - 26-10-24
+    * Into VBA-Utilities. The calendar's shared state moved into the
+      form and CalendarButtons: CurMonth, CurYear, frmYr, ToYr,
+      MyBackColor, MyForeColor, CurDateColor, CurDateForeColor,
+      NotCurDateColor and the Day_* / Mo_* constants are no longer
+      Public here; tim (unused) is gone; TimerSeconds is Private.
+    * GetDateFormat reads the Windows short-date pattern
+      (sShortDate) instead of Application.International, whose
+      index numbers are Excel's and wrong in Word.
+    * The clock timer: StartTimer replaces a timer already running,
+      EndTimer forgets the id, TimerProc has Windows' TIMERPROC header
+      (one for 32- and 64-bit), and TimerProcA finds the calendar in
+      VBA.UserForms instead of through its default instance, so it
+      never loads an unloaded one.
+    * Errors go to LogIt (NO_TOOLS_LOG pattern) instead of
+      Debug.Print.
+
+v2.1 - Oct 2026
+    * Declares every type, no behaviour change: Day_* and Mo_* constants
+      typed: the Ymax ones As Double, the rest As Integer
+
+v2.0 - Nov 2025
+    * Removed commented-out dead code (Win32 API declarations)
+    * Enabled Option Explicit
+    * Added comprehensive error handling
+    * Added module and procedure documentation
+
+v1.0 - Original version

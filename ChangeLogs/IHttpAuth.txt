@@ -1,0 +1,19 @@
+IHttpAuth - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.1 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.0 - 26-10-24
+    * Renamed from IPloneAuth: HttpRequest (Tools_Http) calls it,
+      Tools_Plone through it
+    * Resolve takes Path, the request's path as the caller built it,
+      instead of Resource and FolderPath
+
+v1.0 - 26-10-24
+    * Original version, for Tools_Plone 1.0 (the credential hooks that were one
+      project's API_Plone ConfigureAPICredentials and its 401 retry)

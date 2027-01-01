@@ -1,0 +1,89 @@
+Tools_Colors - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.8 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.7 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.6 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.5 - 26-10-20
+    * VBAColorToRGB's VBAColor is ByVal As Long (was an untyped ByRef).
+
+v2.4 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.3 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v2.2 - 26-10-10
+    * C1: NormalizeHexString always puts "&H" in front. It was left
+      out when the swapped digits were all 0-9, so "#123456" came
+      back "563412" and ToLongColor read it as the decimal number
+      563412 instead of &H563412.
+    * C2: StripHexPrefix strips 0x / &H in any case ("0x", "0X",
+      "&h", "&H"). IsDarkModeSelected treats a missing or empty
+      "UI Theme" value as not dark, with no type-mismatch error; a
+      non-numeric value is logged as a warning and is not dark.
+    * C3: VBAColorToRGB's local array RGB (shadowing the RGB
+      function) is Components
+
+v2.1 - 26-10-08
+    * House documentation: Library line, Author, Platforms, Usage and
+      Module Variables added; Dependencies rewritten to what the code
+      uses; banner moved below the Option line; stale function lists
+      dropped; every procedure block has Usage, and VBAColorToRGB has
+      a block. typColor documents every member.
+    * Logging goes through a private LogIt (Tools_Log optional).
+      FullColor called WriteLog with the old level name Error; every
+      other handler called LogError, which resolved to
+      WebHelpers.LogError with its arguments in the wrong order.
+    * The project constants it used - COLOR_LUMA_RED, COLOR_LUMA_GREEN,
+      COLOR_LUMA_BLUE, COLOR_DARK_THRESHOLD, OFFICE_THEME_DARK_GRAY,
+      OFFICE_THEME_BLACK, OFFICE_2013_DARK_GRAY - are declared Private
+      here with the values from Global_Constants; the module no longer
+      needs that project module.
+    * FullColor: a system color was rebuilt as RGB(blue, green, red)
+      from VBAColorToRGB, which returns red, green, blue in (1), (2),
+      (3), so red and blue were swapped. It now passes (1), (2), (3).
+    * FullColor: a hex string such as "#FF5733" went into "Color < 0",
+      a type mismatch, so every hex string came back black from the
+      error handler. The system-color test now runs on numeric input
+      only.
+    * typColor: comment that Long and Hex are the established public
+      member names; not renamed. ToLongColor: comment on its
+      unreachable system-color branch; not removed.
+
+v2.0 - Nov 2025
+    * Added comprehensive error handling
+    * Added function documentation
+    * Split CleanHex into single-purpose functions
+    * Added RGB extraction helper functions
+    * Added luminance calculation helpers
+    * Removed dead/commented code
+    * Used explicit Variant type declarations
+    * Constants moved to Global_Constants
+
+v1.0 - Original version

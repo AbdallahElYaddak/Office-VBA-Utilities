@@ -1,0 +1,41 @@
+Tools_Xl_Links - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.0 - 26-11-23
+    * Original version: a rewrite of Pending's File Path Extraction2.bas
+      (Module1.ListSheetLinksX, set aside 26-09-27). That macro deleted and rebuilt a
+      "LinksList" sheet from the active sheet's formulas containing "[" and "!". A
+      closer look on 26-11-22 found it cut the last letter of an unquoted sheet name
+      ("Dat"), put the rest of the formula in the cell column, listed only the first
+      link of a formula, took ="[x]!" for a link, scanned the active sheet only, and
+      listed nothing, silently, when started from LinksList. No manifest alias: its
+      module name, Module1, would match unrelated modules.
+    * ListLinks(Wb, Scope, Hyperlinks) returns a 2-D array (0 To n,
+      0 To 6), headers in row 0: Place, Sheet, Item, Linked workbook,
+      Linked sheet, Linked range, Formula. WriteLinks(Target, Wb, Scope,
+      Hyperlinks) writes it as text to Target, or to a new sheet
+      "Links".
+    * LinkScope (lsCells, lsNames, lsValidation, lsConditionalFormats,
+      lsCharts, lsHyperlinks, lsAll; default lsAll) chooses where to
+      look; HyperlinkKind (hkWorkbooks, hkFiles, hkWeb, hkMail, hkOther,
+      hkAll; default hkWorkbooks) chooses which hyperlinks. A hyperlink
+      to a place in the same workbook is never listed. Pivot caches,
+      control links, shape formulas, query tables, HYPERLINK() text and
+      OLE/DDE links are not covered.
+    * Formulas are matched against Workbook.LinkSources: each reference
+      to a source gets a row, the same reference twice in a formula one
+      row, string literals are ignored, and both forms are read - a sheet
+      reference ([F]Sheet!Ref, '[F]My Sheet'!Ref, 'C:\Dir\[F]Sheet'!Ref)
+      and a workbook-level name (F!Name, 'C:\Dir\F'!Name).
+    * Tested under the Excel harness, Excel 16.0 build 20326: Debug > Compile clean; 42
+      of 42 checks pass, with the source workbook open and closed, covering every case
+      the closer look found wrong, names (workbook and sheet level), a chart series,
+      each HyperlinkKind, WriteLinks to a new sheet, a second new sheet and a given
+      cell, and a workbook with no links. Excel refused to set a validation or
+      conditional format formula referring to another workbook (and a validation list
+      through such a name), so those two scans were run but found nothing to list.
+      NO_TOOLS_LOG = 1 not compiled. Not run on a Mac.

@@ -1,0 +1,88 @@
+Tools_GDIPlus - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.6 - 27-01-01
+    * LoadPictureGDI and the code under it rewritten from Microsoft's
+      documentation; the code it came from is no longer in the module.
+      Same parameter and result.
+    * It shares CreatePicture with GetRoundedBitmap, logs one INFO line
+      for a loaded image (was two), and no longer resets a Dir loop its
+      caller is in.
+    * Pictures are declared As stdole.IPicture. In Excel a plain
+      IPicture is Excel's own hidden interface, and a picture passed on
+      As Object crashed Excel.
+
+v1.5 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v1.4 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v1.3 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v1.2 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v1.1 - 26-10-10
+    * G1: GetRoundedBitmap has an error handler and checks the
+      status of every GDI+ call; the first failure is logged (call
+      name and GetGdiPlusStatusText) and the function returns
+      Nothing. Brush, path, graphics and bitmap are released and
+      GdiplusShutdown is called on every exit path (the brush
+      survived a failed fill before, and a run-time error leaked
+      everything). A Radius above half the Width or Height is
+      clamped to that and logged as a warning. A file saved to
+      SavePath is deleted (DeleteAfterLoad) also when loading it
+      fails. Corner colour / transparency unchanged (G2 is open).
+    * G3: CreatePicture checks GdipCreateHBITMAPFromBitmap and
+      OleCreatePictureIndirect, logs a failure and deletes the
+      HBITMAP when no picture took ownership of it; LoadPictureGDI
+      deletes hBitmap when CreateIPicture fails. New gdi32
+      DeleteObject Declare in both branches.
+    * G5: CYCLOPROPYL_BITMAP renamed PICTYPE_BITMAP (Private) and
+      used in CreatePicture too; the unused GdipClosePathFigure
+      Declares removed from both branches; commented-out code in
+      GetRoundedBitmap and the commented-out CreateRoundedBitmap
+      after it removed.
+
+v1.0 - 26-10-08
+    * First library version. House banner and procedure blocks; the
+      old banner moved below Option Explicit, its credits kept in
+      the Description.
+    * Every WriteLog call goes through a private LogIt, which calls
+      WriteLog with Application.Run and prints to the Immediate
+      window when the project has no Tools_Log. LOG_INFO /
+      LOG_WARNING / LOG_ERROR replace the LogLevel enum names.
+    * GetRoundedBitmap: new last parameter DeleteAfterLoad (default
+      True). The file at SavePath is deleted after loading only when
+      it is True; before, it was always deleted.
+    * Pre-VBA7 (#Else) branch: the Declares it lacked were added
+      (GdipDeleteGraphics, GdipSetClipPath, GdipSetSmoothingMode,
+      GdipSaveImageToFile), Long for LongPtr. The LongPtr variables
+      and parameters in GetRoundedBitmap and CreatePicture are under
+      #If VBA7, so the module compiles before VBA7.
+    * CreatePicture receives the picture into an IPicture variable
+      and returns that, instead of passing its own Object-typed name
+      as OleCreatePictureIndirect's IPicture argument.
+    * PICTDESC: comment that its member names mirror the Windows SDK
+      and must not be renamed or reused.

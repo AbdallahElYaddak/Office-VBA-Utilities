@@ -1,0 +1,48 @@
+WebHelpers - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.1.13 - 27-01-01
+    * GetAutoProxy rewritten from Microsoft's documentation; same
+      parameters and error numbers.
+    * Fixed: reading a proxy server or bypass list could crash 64-bit
+      Office.
+    * Fixed: no error any more when the lookup fails but the settings
+      name a fixed proxy server; that server is returned.
+    * Fixed: a setup script's "connect directly" is kept, instead of
+      the fixed proxy server.
+
+v4.1.12 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v4.1.11 - 26-12-26
+    * UrlEncode: 45, 46 and 95 taken out of the Case for "#", "/" and
+      the like; the Case above already had them. Same output.
+
+v4.1.10 - 26-10-20
+    * Types spelled out: the AUTOPROXY_* and stream Consts As Long, the
+      ADODB.Stream / XMLDOM variables of ConvertFileToBase64 and
+      ConvertBase64ToFile As Object, and web_AnsiBytesToBase64,
+      web_AnsiBytesToHex and json_ParseErrorMessage return As String.
+
+v4.1.9 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v4.1.8 - 26-09-25
+    * Fixed: Application.Application.Run (damage from a replace) is
+      Application.Run again in ParseByFormat (twice) and
+      ConvertToFormat, and in the compiler-flag comment.
+
+v4.1.7 - 26-09-25
+    * House documentation added: banner and a comment block on every
+      procedure; the upstream @param/@return doc comments folded into
+      those blocks.
+    * Fixed: the eight Mac libc Declares pointed at
+      "/LoginEmailStr/lib/libc.dylib" (damage from a Username ->
+      LoginEmail replace); restored to "/usr/lib/libc.dylib".
+
+v4.1.6 - Original version (VBA-Web v4.1.6, Tim Hall)

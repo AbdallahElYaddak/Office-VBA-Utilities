@@ -1,0 +1,51 @@
+Tools_Wv2Thunks - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.4 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v1.3 - 26-12-26
+    * HandlerKind: new HK_AcceleratorKeyPressed (persistent,
+      ICoreWebView2Controller vtable 19/20), with its IID.
+
+v1.2 - 26-12-06
+    * HandlerKind: new HK_FaviconChanged (persistent, ICoreWebView2_15
+      vtable 109/110) and HK_GetFaviconCompleted (one-shot), with their
+      IIDs from WebView2.h (SDK 1.0.4370.26).
+
+v1.1 - 26-12-03
+    * Logging audit row 29: Wv2Dcf's null interface and DispCallFunc failure, and the
+      sentinel's VirtualQuery and VirtualFree failures, go to
+      Tools_Wv2Log.LogE. Dependencies: Tools_Wv2Log (LogE) added.
+    Why: a review of the logging found the Wv2 stack's failure paths printed to the
+    Immediate window only, so a pane that failed to start or navigate left nothing in
+    the project's log. Tools_Wv2Log writes through Tools_Log's WriteLog. A line was
+    routed when its own text reports a failure (LogE) or a warning (LogW); traces, OK
+    lines and benign "(ignored)" notes stay Debug.Print.
+
+v1.0 - 26-10-24
+    * Original code (tarboh, WebView2-For-Excel-VBA 7da8e24, module
+      Wv2Thunks), vendored as Tools_Wv2Thunks and documented in English;
+      the Japanese comments dropped and the Japanese text in code
+      translated. The five tarboh test procedures (Test_TwoHandlers_Mock,
+      Test_Environment_Real, Test_ResetSurvival_Manual,
+      Test_VirtualAllocFree_Roundtrip, Test_SentinelStatus) removed.
+    * Public names the library already has renamed, so a project can
+      hold this module with Tools_WebView2_Helper, Tools_WebView2_Api
+      and Tools_MonitorInfo: Wv2Dcf, Wv2PtrToString,
+      Wv2GetBoolProperty, Wv2GetLongProperty, Wv2GetStringProperty,
+      Types WV2_RECT and WV2_GUID
+      (tarboh: dcf, PtrToString, Get*Property, RECT, GUID).
+      Constants WV2_GWL_STYLE and WV2_WS_THICKFRAME, which UserFormStyler's
+      Public Enum McWindowStyle also defines (tarboh: GWL_STYLE, WS_THICKFRAME).
+      A bare use of a name two modules define does not compile.
+    * The sentinel variable is named per project file
+      (WV2_VBA_LastRegion|<path>, SentinelEnvName): with one name for
+      the whole host, a second project carrying this module freed the
+      first one's live region, and the next WebView2 call crashed the
+      host.

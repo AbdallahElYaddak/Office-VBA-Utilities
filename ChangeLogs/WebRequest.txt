@@ -1,0 +1,30 @@
+WebRequest - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v4.1.9 - 27-01-01
+    * The MIT notice of the third-party code is in the header. No code
+      changed.
+
+v4.1.8 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+
+v4.1.7 - 26-09-25
+    * House documentation added: upstream '' header rewritten as this
+      banner and a comment block on every procedure, with the upstream
+      @param/@return/@example notes folded in.
+    * Fixed: Property Let Accept no longer assigns its media-type
+      string to ResponseFormat (a numeric WebFormat), which raised a
+      type mismatch on any Accept value and made Clone fail, since
+      Clone passes "". Matches upstream again.
+
+v4.1.6 - Upstream VBA-Web WebRequest v4.1.6 (Tim Hall), vendored
+    * Local edits relative to upstream master (undated, before this
+      pass): AcceptEncoding property and its Accept-Encoding header
+      removed; Property Let Accept also set ResponseFormat (fixed in
+      v4.1.7); Prepare
+      sends Content-Type/Length only when Method is not GET;
+      "" written as vbNullString, VBA.Hex as VBA.Hex$.

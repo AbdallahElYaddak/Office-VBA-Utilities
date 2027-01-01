@@ -1,0 +1,44 @@
+Tools_RegexEngine - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.0 - 26-12-02
+    * Original version: vba-regex built into one module, with a string-level API (RegexEngine*) giving VBScript.RegExp's results
+      The engine is sihlfall/vba-regex (MIT), 18 modules, at upstream
+      dev 84d5142 plus sihlfall/vba-regex#22 (fork commit afe99fd).
+      scripts/regex_engine/build_regex_engine.py merges them: every
+      engine name is Private except its own API; StaticRegex's Test,
+      Match and Replace become TestRegex, MatchRegex and MatchReplace
+      (a Public Replace would take over VBA's own; MatchReplace is
+      upstream's own name from sihlfall/vba-regex#23). The string-level
+      API - RegexEngineTest, RegexEngineExecute, RegexEngineReplace -
+      translates a VBScript pattern into the engine's JavaScript syntax
+      (dot, \s, octal and back references, \x \u \c \C, braces, ] and -
+      in classes, stacked quantifiers) and raises VBScript's own errors
+      5017-5021. Lookbehind, named groups and (?i) are kept as extras.
+    * Engine changes: VBScript's case folding; captures of repeated groups that can match empty taken as VBScript does
+      Case folding: VBScript's classes, measured for all 65,536 code
+      units under cscript (vbscript.dll 5.812.10240.16384) and checked
+      against Microsoft 365 16.0.20326's RegExp in Excel and Word (2,496
+      disputed pairs, all agree), replace the engine's JavaScript tables
+      (scripts/regex_engine/vbscript_casefold.txt): I and dotted I fold
+      together, sigma and final sigma do not, Georgian capitals fold.
+      Repeated groups that can match empty: VBScript keeps one last
+      empty iteration and its captures ((a*)* on "aa" captures ""), as
+      the engine's backtracking matcher does; its NFA and DFA follow
+      RE2 ("aa"). For such a pattern MatchNext still finds the match
+      with the DFA, in linear time, and takes the captures with the
+      backtracking matcher from the start the DFA found. Running every
+      pattern on the backtracking matcher instead made (a*)*b over 22
+      x "a" take 21.8 s; the hybrid answers in 0.00 s.
+    * A runaway search raises error 7, as RegExp does
+      The backtracking matcher gives up after its step limit and used to
+      report "no match"; the string-level API asks MatchNext to raise
+      and turns the step-limit error into 7 ("Out of memory").
+    Measured under the Excel and Word harnesses (Microsoft 365 16.0.20326): against
+    VBA's RegExp on 2,900 cases, 9 differ, all by design or RegExp's own error 7 - 4
+    JavaScript-only constructs kept, 1 duplicate group name accepted, 4 patterns where
+    RegExp runs out of memory. About 100 times slower than RegExp.

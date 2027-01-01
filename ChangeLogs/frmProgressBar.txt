@@ -1,0 +1,143 @@
+frmProgressBar - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.11 - 27-01-01
+    * Comments only: examples and notes worded for any project.
+
+v2.10 - 26-12-22
+    * No empty pixel row between the frame's lines and the bar: bar0 and the
+      spinner pieces take frmRatio0's own Left, Top and Height, a full bar
+      its Width, and AddProgressBar brings each frame to the front, so its
+      lines are drawn over the bar's edge. BORDER_OFFSET is gone; the
+      captions over the bars move 1 pt left with it, to the frame's edge.
+    * The task line starts as "Initializing ..." (was "Inializing ..."):
+      txtStatus00's design caption, so the .frx and layout twin change.
+    Why: positions in points round to whole pixels control by control. A bar 1 pt inside
+    its frame came out 1 or 2 pixels from the frame's line, depending on where the form
+    put it: 16 of 24 full bars had an empty row at 100 % scaling, 0 of 60 with the same
+    rectangle. Seen by him in Word
+
+v2.9 - 26-12-22
+    * The bars and the spinner show again in a project that sets
+      UserFormStyler's FormBackColor: UserForm_Initialize reads bar0's
+      BackColor before FormatUserForm and puts it back after.
+    * They no longer cover the frame's top and bottom lines: BORDER_OFFSET
+      is 1 (was 0.5), bar0's height is set from the frame's, and
+      SpinnerWidth is worked out from the same inset.
+    Why: bar0's design color is a system color (Highlight). With FormBackColor set,
+    UserFormStyler.UserFormColor paints every control that has a system color in the
+    form's color, and all bars and spinner pieces copy bar0's, so in one project they
+    were beige on beige and only the frame's lines blinked. Half a point is less than a
+    pixel at 100 % scaling, so the bars also painted over the frame's lines. Seen in
+    Word
+
+v2.8 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.7 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.6 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.5 - 26-10-13
+    * Progress takes an optional Force: redraw now, whatever
+      RefreshInterval / RefreshRate say. All bars share one redraw clock,
+      so a step of an upper bar that came right after the lower bar's last
+      redraw (its completion always redraws) was skipped as "too soon" and
+      not drawn again until that bar's next step: in a client workbook's rename
+      run the Overall bar showed 0/5 after the demo copy and 2/5 through
+      Moving and Cleaning up (traced 26-10-13). The bar stays a generic
+      counter: the caller says which steps must show (a stage done).
+    * The task line's extra room is given back when any bar above the
+      bottom one moves on (was: bar 1 only - with three or more bars the
+      middle ones are partial overalls too), and the next task text then
+      sets the room to what it needs, smaller or larger (mFitStatus).
+      Before, the room shrank to the OLD text, measured before the next
+      stage's text was set, so a two-line listing path left a gap under
+      the next stage's one-line text until the following step.
+
+v2.4 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+    * ProgressBarCanceled is given the form: Public Sub
+      ProgressBarCanceled(ByVal Bar As frmProgressBar). Typed as the
+      project's own form, an add-in's hook turns away other files' bars
+      (type mismatch, ignored); the old no-argument hook is logged.
+
+v2.3 - 26-10-13
+    * Bar 1 ("Overall Progress") is on top and the bars under it count
+      inside it: the Create* procedures and UpdateControlTopPosition place
+      bar n at (n - 1) levels below the template, not (bars - n).
+    * The task line wraps and grows instead of being cut off (2.2): every
+      write goes through the new SetStatus, which moves the controls
+      below it and the form down when the text needs more room
+      (MoveBelowStatus). The room is kept while the text changes, and
+      given back when bar 1 moves on or is reset (ShrinkStatus).
+      mInitialFormHeight is a Single, so that move does not drift.
+    * SetHeader fills the header band: application name and title
+      (UserFormStyler 1.6's AppName).
+
+v2.2 - 26-10-12
+    * With two or more bars the spinner of a bar was drawn one bar lower
+      (the Current bar's on the Overall bar): RefreshAllPositions moved
+      controls by (bars + 1 - n) levels, where the Create* procedures
+      use (bars - n), and found only the spinner templates ("Spin1_0")
+      since the others are named "bar0", "frmRatio0", ... without the
+      underscore. UpdateControlTopPosition now finds both and uses the
+      same offset.
+    * Dom shows the bar's count at once ("0 / 5 (0 %)") instead of the
+      template's text until the first Progress call.
+    * The status line (txtStatus00) stays on one line: a long text was
+      wrapped over the bar below it. New Task property sets it without
+      moving a bar.
+
+v2.1 - 26-10-12
+    * RefreshInterval: redraw by time (seconds since the last redraw)
+      instead of every n-th step, so a loop can call Progress on every
+      item cheaply. 0 (default) keeps RefreshRate's behaviour.
+    * Progress on the last bar no longer repaints and naps 10 ms on
+      every call: it called ResetBars for a bar below it that does not
+      exist, and ResetBars always ended with Refresh. Progress now
+      resets child bars only when there are some, and ResetBars
+      repaints only when it reset a bar. A 15,000-item loop lost about
+      150 s to this whatever the refresh setting.
+
+v2.0 - 26-10-11
+    * Into VBA-Utilities. Reset is now ResetBars - Reset is a VBA
+      statement name (manifest "renamed", so an update rewrites the
+      callers, With blocks included).
+    * Cancelling no longer sets one project's Set_Cancelled: it calls the project's
+      optional ProgressBarCanceled through Application.Run (CancelHook).
+    * WriteLog calls go through a private LogIt, so Tools_Log is optional. NapDuration
+      is the private NAP_DURATION (10 ms, as in the add-in). The commented-out
+      ApplyProjectStyling, which used one project's names, is gone.
+    * House banner and procedure blocks.
+
+v1.1 - 26-10-10
+    * Calls follow the VBA-Utilities update: Tools_Log's LogLevel
+      names are llInfo / llWarning / llError (were Info / Warning /
+      Error)
+    * Header brought to the house format; Dependencies name what the
+      code uses (CenterUserform, ProjectNameStr, ProjectColorStr and
+      FullColor are no longer called)
+
+v1.0 - Original version

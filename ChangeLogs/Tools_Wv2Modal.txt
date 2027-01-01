@@ -1,0 +1,68 @@
+Tools_Wv2Modal - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 27-01-01
+    * ShowWv2Browser: new optional CloseMessage, the web message that closes the window
+      (frmWv2Browser 2.0). Default "": no message does; it was always one fixed message.
+
+v1.9 - 26-12-26
+    * ShowWv2Browser: new optional CloseKeys and AskUnsaved (default
+      False): Ctrl+W, Ctrl+Shift+W and Ctrl+F4 close the window, and a
+      close asks first when text was typed in the page (frmWv2Browser 1.11).
+
+v1.8 - 26-12-22
+    * The wait for a modeless window's verdict sleeps 1 ms on every pass;
+      it kept a CPU core busy.
+
+v1.7 - 26-12-11
+    * ShowWv2Browser: new optional ExternalLinks (default False). True: a
+      web page on another host than URL's opens in the default browser;
+      a new window on the site opens in the window's tab (frmWv2Browser 1.7).
+
+v1.6 - 26-12-06
+    * Documentation only: Owned False also gives minimize and maximize
+      buttons; BringToFront and the favicon icon (frmWv2Browser 1.5).
+
+v1.5 - 26-12-06
+    * ShowWv2Browser: new optional Owned (default True), passed to
+      frmWv2Browser.Configure (1.4). False: the window has no owner and its
+      own taskbar button, so the host's window can come in front of it.
+    Why: a client's web window hid the Word document (see frmWv2Browser 1.4).
+
+v1.4 - 26-11-10
+    * ShowWv2Browser: new optional AppLinks (default False). True: an app
+      link the page follows goes to the project's Wv2_OnAppLink instead of
+      Edge's prompt; a modal window closes first, a modeless one stays open.
+    * New Private HandOffAppLink: after a modal Show returns with
+      Status "applink", shuts the form's browser down, runs the hook
+      (frmWv2Browser.RunAppLinkHook) and unloads the form.
+    Why: the Wv2 counterpart of Tools_WebView2_Modal 1.11's AppLinks,
+    for a client template. The hook is Wv2_OnAppLink,
+    typed for frmWv2Browser, not WebView_OnAppLink: one hook cannot take
+    both forms and keep the typed-caller guard.
+
+v1.3 - 26-11-02
+    * Docs only: a modeless window closed before its page loads returns
+      Nothing (frmWv2Browser 1.2's Status "closed"). No code changed: any
+      Status other than "revealed" already ended the wait with Nothing.
+
+v1.2 - 26-11-02
+    * ShowWv2Browser: new optional WidthShare and HeightShare, the window's
+      size as shares of the host monitor's work area (frmWv2Browser 1.1).
+      A value below 0 or above 1 raises error 5.
+
+v1.1 - 26-11-01
+    * ShowWv2Browser: new optional DataName, a fixed name for the
+      WebView2 data folder (Tools_Wv2Loader.SetWv2DataName), set on
+      every call before the window is made, so a reset of the project's
+      module state cannot send the next window back to the file-name
+      profile. "" leaves the name as it is.
+
+v1.0 - 26-10-25
+    * Original version: ShowWv2Browser (modal or modeless, optional
+      tab bar and nav bar, Anchor, Borderless and CloseOnFail as
+      Tools_WebView2_Modal).

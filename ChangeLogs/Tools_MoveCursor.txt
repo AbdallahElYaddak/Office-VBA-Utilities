@@ -1,0 +1,17 @@
+Tools_MoveCursor - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.1 - 26-10-10
+    * V1: the PtrSafe SetCursorPos Declare returns Long (the API's
+      BOOL), not LongPtr. MoveCursor takes x and y ByVal. The
+      rounding of the scaled coordinates is unchanged.
+    * MoveCursor's block: with no window GetScalingFactor now returns
+      1 (no scaling), not 0 - the pointer no longer jumps to 0,0.
+
+v1.0 - 26-10-08
+    * Original version, documented: house banner and procedure
+      block. No code changed.

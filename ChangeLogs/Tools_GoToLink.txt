@@ -1,0 +1,214 @@
+Tools_GoToLink - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.14 - 26-11-21
+    * A No to Office's prompt now stops GoToLocation in Word too: Word
+      raises 4198 there, not E_ABORT, which 2.13 took for a failure
+      and went on to open the link through Shell.Application.
+    Why: FieldTest_ShellApp 1.1 in Word (he ran it, unsaved document, 26-11-21):
+    answering No to the security notice raised 4198 "Command failed", not Excel's
+    E_ABORT, so in Word 2.13 still opened a refused file through the fourth way. Word
+    also raises 4198 for an unregistered protocol (26-10-22), so his choice (option A of
+    three) counts 4198 as a No only for a local or UNC path. Measured first
+    (Probe_NoAssoc, under the harness, saved file): Word raised nothing for an existing
+    local file with no program (Windows showed its OpenWith picker); Excel showed "Some
+    files can contain viruses ... Would you like to open this file?" and Cancel gave
+    E_ABORT - also a decline, so it stays one. IsLocalPath is now shared by PathMissing
+    and TryFollowHyperlink.
+
+v2.13 - 26-11-20
+    * The last way of opening calls Shell.Application.ShellExecute
+      instead of .Open, which opens folders only and opened no file.
+    * New LastOpenConfirmed: False after a call whose True came from
+      Shell.Application (handed over, not confirmed) or that failed.
+    * A network path that cannot be reached (errors 53, 67) reports
+      "not found, or the network path cannot be reached".
+    * A No to Office's security notice (FollowHyperlink) stops
+      GoToLocation: False, "opening was declined", no other way tried.
+      It used to go on and open the link through Shell.Application.
+    * Docs: ShellExecuteW opens in Word from Office 16.0.20326.20318.
+    Why: field test FieldTest_ShellApp (he ran it in Excel 16.0, saved
+    .xlsm, twice, 26-11-20): Shell.Application.Open on an existing .txt
+    opened nothing and raised nothing, so for files the fourth way only
+    turned a failure into True. Microsoft Learn: Shell.Open "Opens the
+    specified folder"; Shell.ShellExecute "Performs a specified operation
+    on a specified file". Shell.ShellExecute was measured earlier under
+    the harness: it opened a .txt and a folder in Excel and a .txt in
+    Word, and Windows showed its own box for a missing path. It still
+    reports nothing back, so its result stays unconfirmed; his choice
+    (option G, with D: LastOpenConfirmed) lets a caller that needs to
+    know tell. Same field test, a real server cut off mid-test (cable
+    pulled; adapter disabled): GetFileAttributesW took 26.1 s / 7.0 s,
+    then answered 53, then 53 at once; 64 never came. 2.12 then said
+    "no such file or folder" for a server that exists; the reason for
+    53 and 67 now names both causes (his wording).
+    FieldTest_ShellApp 1.1 (he ran it in Excel, unsaved workbook,
+    26-11-20): Shell.Application.ShellExecute opened the .txt and
+    https://example.com/; FollowHyperlink answered No raised E_ABORT
+    (-2147467260, "The hyperlink cannot be followed to the destination.")
+    and opened nothing. A missing file raises -2147221014 instead. 2.13
+    before this change treated E_ABORT as a failure, so the fourth way
+    opened the file the user had refused. His choice (A+B): stop, return
+    False, and still show the box (unless ShowError is False).
+    Word: Office updated to 16.0.20326.20318; ShellExecuteW now opens in
+    Word under automation (Test_GoToLink28's Word expectations failed the
+    same 3 checks on main's 2.12, so not this change).
+
+v2.12 - 26-10-24
+    * Declared names in ProperCase, one-letter names in lower case (house
+      rule); letter case only, no code change.
+
+v2.11 - 26-10-23
+    * A missing network server is found even when Windows first answers
+      error 64: the existence check asks once more. It used to try every
+      way, show Office's security notice and return True.
+    Why: GetFileAttributesW on \\<unknown server>\... answers error 64
+    (ERROR_NETNAME_DELETED) on some first lookups, which 2.8-2.10 read as "cannot tell":
+    all four ways ran, FollowHyperlink showed Office's security notice,
+    Shell.Application made it True. His choice (option C of four, 26-10-23): ask once
+    more and judge the second answer by the same rules. Measured: plain PowerShell, a
+    fresh random name per round - first lookup 64 in 2 of 4 rounds, 53 in the other 2
+    (~2.3 s); asked again, 53 in 0.00 s 4 of 4. Test_GoToLinkNet under the harness, 8
+    fresh names each: Excel 8/8 refused with no way tried (4 met 64), Word 8/8 (2 met
+    64). Test_GoToLink28 (32 checks) and Test_GoToLinkPaths pass in both; whole library
+    compiles (Excel 46, Word 47). Not measured: a real server whose connection drops at
+    the moment of the check.
+
+v2.10 - 26-10-23
+    * Docs only: why ShellExecuteW returns 0 in Word - Office's own
+      hook in mso30win32client.dll; FollowHyperlink's security notice
+      for a local path. No code changed.
+    Why: 2.8 recorded the Word failure as "cause unknown". Measured 26-10-23, Office
+    16.0.20326.20232 x64: in Word and Excel shell32!ShellExecuteW and ShellExecuteExW
+    start with a jmp (E9) to a trampoline (FF 25, jmp [rip-14]) into
+    mso30win32client.dll, at the same addresses in both; in a PowerShell process they
+    are not patched. Called by address through DispCallFunc (no Declare) Word still gets
+    0, Excel 2 / 42. Also 0 in a Word he started with "winword /a" (no add-ins, default
+    Normal). FindExecutableW, WScript.Shell.Run and Shell.Application.ShellExecute work
+    in Word. Ruled out: Defender ASR (none configured), compat shims, IFEO (same for
+    both), COM add-ins (none connected). FollowHyperlink notice: his field test in Word,
+    new unsaved document (FieldTest_Links.bas, 26-10-23): a local .txt brought up
+    "Microsoft Word Security Notice - Microsoft Office has identified a potential
+    security concern. This location may be unsafe." [Yes] [No]; Yes opened it.
+    https://example.com opened with no notice; mailto: through WScript.Shell opened
+    Outlook. Under the harness (hidden Excel, unsaved workbook) FollowHyperlink on the
+    .txt waited until the timeout with no dialog seen - the notice, presumably. He ran
+    the same test in Excel: "the exact same" (the notice on the .txt, the URL and
+    mailto: opened; mailto: through ShellExecuteW there). Not tried: a saved file,
+    answering No.
+
+v2.9 - 26-10-23
+    * LogIt passes SourceIsLibrary:=True to WriteLog, so a project that
+      sets Tools_Log's source filter to lsProjectOnly (SetLogSourceFilter
+      or LOG_SOURCE_FILTER = 1) does not get this module's INFO entries;
+      its warnings and errors still reach the log. Needs Tools_Log 2.14
+      or later: an older one stops the project compiling.
+
+v2.8 - 26-10-22
+    * GoToLocation and GoToEmail are Functions returning True when the
+      link opened; GoToLocation takes Optional ShowError (default True).
+    * Ways of opening: ShellExecuteW (new, first), WScript.Shell,
+      FollowHyperlink, Shell.Application, each a private Try* helper
+      that logs its own failure; the working way is remembered.
+    * Fixed: a failing WScript.Shell.Run skipped every fallback, and a
+      failing Shell.Application raised the error to the caller.
+    * A local or UNC path that does not exist fails at once, before
+      any way is tried (GetFileAttributesW).
+    * ShellExecuteA declaration replaced by ShellExecuteW.
+    Why: different security setups block different ways of opening, so every way stays
+    and the one that gets through is remembered (his decision, 26-10-22). Measured under
+    the harness, unless marked:
+    - 2.7's handler only fell back when WScript.Shell could not be
+      created: a Run that raised (missing file) went straight to the box.
+      And its jump from FollowHyperlink to Shell.Application had no
+      Resume, so a Shell.Application error escaped to the caller (an
+      unhandled error from frmMsgBox.ClickedLabel).
+    - In Excel, ShellExecuteW returns 2 for a missing file or folder,
+      > 32 for an existing one, URLs (even an unknown host) and an
+      unregistered protocol (Windows then shows its "How do you want to
+      open this?" picker), with no box of its own. Only it says why it
+      failed, so it goes first.
+    - In Word, ShellExecuteW returns 0 for every path (missing or not),
+      LastDllError 0, and opens nothing - under the harness and in a Word
+      he started himself (field test, 26-10-22; Excel there: 2 / 42).
+      Cause unknown. Kept first everywhere (his decision): in Word it
+      fails once, WScript.Shell opens the link and is remembered.
+    - So a missing file cannot be told from ShellExecuteW in Word, and
+      Word's FollowHyperlink on a missing file shows Word's own box and
+      returns normally (counted as opened). Hence the existence check up
+      front: GetFileAttributesW (Unicode, files and folders), missing only
+      for GetLastError 2, 3, 53, 67; anything else (access denied, the
+      API blocked) lets the ways try. Only for "X:\", "X:/" and "\\" paths.
+    - WScript.Shell.Run behaved like ShellExecuteW in every case, except
+      that it raises instead of returning a code.
+    - FollowHyperlink raises on a missing path (Excel -2147221014, Word
+      4198 for an unregistered protocol) and opens URLs.
+    - Shell.Application.Open never raises for a missing path, and from
+      Excel started by automation opened nothing even for good paths (from
+      PowerShell it did). Kept last, as not confirmed and never remembered.
+    Which policy blocks which way (Defender ASR rules, Windows Script Host
+    disabled) was not measured - nothing can be blocked on this machine.
+
+v2.7 - 26-10-21
+    * Compiles in Excel: the FollowHyperlink fallback is late bound
+      (Word's ActiveDocument, Excel's ActiveWorkbook) instead of a bare
+      ActiveDocument ("Variable not defined" outside Word).
+    Why: the module claims Host: Any, but the whole library imported into one Excel
+    workbook stopped Debug > Compile on line 195 (and then on frmMsgBox, which calls
+    GoToLocation). Measured under the Excel harness. Any other host (Access, PowerPoint)
+    raises 438 into the existing LastResortFailover, so the fallback goes straight on to
+    Shell.Application there.
+
+v2.6 - 26-10-20
+    * LogIt: #If NO_TOOLS_LOG Then Debug.Print #Else WriteLog, with no
+      On Error fallback (WriteLog handles its own errors).
+    Why: one logging form in every module (his rule, 26-10-20: LogIt is
+    switched by NO_TOOLS_LOG and nothing else, never DEBUG_MODE). The
+    fallback guarded against WriteLog raising, which it does not:
+    Tools_Log's WriteLog traps its own errors (On Error GoTo WriteFailed,
+    no re-raise). "#If NO_TOOLS_LOG Then ... #Else" reads the switch the
+    way a project sets it; vba_lint 1.4 warns on the old "= 0" form.
+
+v2.5 - 26-10-13
+    * LogIt calls Tools_Log's WriteLog directly, not through
+      Application.Run - which can reach another loaded add-in's WriteLog
+      (Word templates, Excel .xlam). Without Tools_Log, set
+      NO_TOOLS_LOG = 1 (Conditional compilation).
+
+v2.4 - 26-09-28
+    * GoToEmail added back from the Office file's copy. Its WriteLog
+      calls go through LogIt; its message boxes are unchanged, but
+      the error handler shows its box before logging, since LogIt
+      clears Err.
+
+v2.3 - 26-09-27
+    * Platforms line added to the banner. No code changed.
+    * The LOG_* constant comments name the renamed LogLevel members
+      (llInfo, llWarning, llError). No code changed.
+
+v2.2 - 26-09-26
+    * Tools_Log is no longer required. Every WriteLog call goes
+      through a private LogIt, which calls WriteLog with
+      Application.Run and prints to the Immediate window when the
+      project has no Tools_Log. LOG_INFO / LOG_WARNING / LOG_ERROR
+      replace the LogLevel enum names.
+
+v2.1 - 26-09-24
+    * House documentation: Library line, Dependencies rewritten to
+      what the code uses (Tools_Log, Word reference, Host), stale
+      Main Procedures list and examples for GoToLink / GoToEmail /
+      OpenFileIn removed (those procedures no longer exist), Usage
+      added to both procedure blocks. No code changed.
+
+v2.0 - Nov 2025
+    * Added comprehensive documentation
+    * Added error handling throughout
+    * Improved parameter validation
+    * Added type safety
+    * Enhanced logging
+
+v1.0 - Original version

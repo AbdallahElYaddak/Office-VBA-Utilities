@@ -1,0 +1,62 @@
+Tools_Regex - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.2 - 27-01-01
+    * License line: link to CC BY 4.0, and that the code was changed. No
+      code changed.
+
+v2.1 - 26-12-02
+    * When VBScript.RegExp cannot be created, every function uses Tools_RegexEngine instead
+    * New dependency Tools_RegexEngine; NO_TOOLS_REGEXENGINE = 1 leaves it out Windows
+      is retiring VBScript; Microsoft 365 2508 and later answer
+      CreateObject("VBScript.RegExp") with VBA's own RegExp, but a Mac, Office LTSC or a
+      Windows without VBScript may not. RegEx, RegExReplace and RegExExtract (and
+      CleanItemKey through it) now call Tools_RegexEngine's RegexEngineExecute /
+      RegexEngineReplace when the RegExp cannot be created; results are RegExp's, errors
+      too (5017-5021 for a bad pattern). The call is direct, not by Application.Run: an
+      error raised inside a procedure run by name never reaches the caller, and a bare
+      name can run another loaded add-in's copy. Like NO_TOOLS_LOG, the switch is
+      opt-out: left undefined, the project needs Tools_RegexEngine (about 8,900 lines);
+      NO_TOOLS_REGEXENGINE = 1 leaves it out and raises the CreateObject error (429)
+      instead, as 2.0 did. FillIn now takes a match as Array(Value, FirstIndex, Length,
+      SubMatches), the shape the engine returns; MatchParts turns a RegExp Match into
+      it. Measured under the Excel and Word harnesses (Microsoft 365 16.0.20326), 32
+      cases: with CreateObject made to fail in a lab copy, the results equal RegExp's
+      except (?<n>a), a named group VBScript rejects (5017) and the engine accepts; with
+      the switch and no Tools_RegexEngine the project compiles and every call raises
+      429; the real module with the switch equals 2.1 without it.
+
+v2.0 - 26-11-23
+    * Promoted from Pending (rank 7) after a closer look. Parameters are
+      ByVal (a Variant variable passed to a ByRef As String parameter does
+      not compile); RegExReplace and CleanItemKey are Public (both were
+      Private, CleanItemKey with no caller at all).
+    * RegEx searches globally, so MatchNo above 1 returns that match; it
+      always returned "" because only one match was ever found. MatchNo
+      below 1 returns "" (it raised error 5).
+    * RegExExtract returns only PatternToExtract filled in from the
+      matches (every match joined, or the first with GlobalReplace False).
+      It returned the whole text with the matches replaced, so anything
+      the pattern did not cover - other lines, or the rest of the text
+      when the pattern had no (.*) at its ends - came back with the
+      extract. The $ codes are filled in by a private FillIn, checked
+      against RegExp's own Replace for $1-$99, $01, $&, $`, $', $$ and a
+      lone $.
+    * RegExExtract looks for a match with its own IgnoreCase and
+      MultiLine; it tested through RegEx, always case-sensitive and
+      single-line, and returned "" where only those options matched.
+    Measured under the Excel and Word harnesses (Office 16.0): Debug > Compile clean, 40
+    checks pass in each. Under cscript the 1.1 logic showed every issue fixed here. An
+    invalid pattern still raises RegExp's own error to the caller (5020 for an unclosed
+    "(").
+
+v1.1 - 26-10-21
+    * Author line: Mike Wolfe (nolongerset.com, CC BY 4.0); CleanItemKey's origin not found
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was Regex); house documentation added
+    * CleanItemKey merged in from CleanItemKeyModule
