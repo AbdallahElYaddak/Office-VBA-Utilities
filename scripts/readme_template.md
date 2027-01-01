@@ -16,8 +16,11 @@ windows, message boxes and progress bars, and more.
    `NO_TOOLS_LOG = 1`: the modules then write to the Immediate window.
 
 Each header also says what the module does, how to call it, and where it runs.
-Most modules are tested in 64-bit Microsoft 365 on Windows; nothing has been
-tested on a Mac, and the `Platforms:` line says what to expect there.
+Most modules are tested in 64-bit Microsoft 365 on Windows. The Windows API
+declarations are written for both 32-bit and 64-bit Office, except in the
+WebView2 modules, which are 64-bit only. Nothing has been run in 32-bit Office
+yet. Nothing has been tested on a Mac either; the `Platforms:` line says what
+to expect there.
 
 ## Modules
 

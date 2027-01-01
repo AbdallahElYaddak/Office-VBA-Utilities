@@ -16,8 +16,11 @@ windows, message boxes and progress bars, and more.
    `NO_TOOLS_LOG = 1`: the modules then write to the Immediate window.
 
 Each header also says what the module does, how to call it, and where it runs.
-Most modules are tested in 64-bit Microsoft 365 on Windows; nothing has been
-tested on a Mac, and the `Platforms:` line says what to expect there.
+Most modules are tested in 64-bit Microsoft 365 on Windows. The Windows API
+declarations are written for both 32-bit and 64-bit Office, except in the
+WebView2 modules, which are 64-bit only. Nothing has been run in 32-bit Office
+yet. Nothing has been tested on a Mac either; the `Platforms:` line says what
+to expect there.
 
 ## Modules
 
@@ -90,7 +93,7 @@ tested on a Mac, and the `Platforms:` line says what to expect there.
 | `Tools_Xl_Sheets` | module | 2.2 | Add or replace a worksheet by name, and find sheets by name or pattern | SheetsModule |
 | `Tools_Xl_Sort` | module | 1.3 | Sort a worksheet range on one or more key columns in one call | SortingModule |
 | `Tools_Zip` | module | 2.5 | Create ZIP archives, add files and folders to them, extract them |  |
-| `UserFormStyler` | class | 1.20 | Window-level styling for a UserForm through the Windows API |  |
+| `UserFormStyler` | class | 1.21 | Window-level styling for a UserForm through the Windows API |  |
 | `UserForm_Calendar` | module | 5.0 | Theme enum and date helpers for frmETRcalendar |  |
 | `UserForm_MsgBox` | module | 2.4 | Custom message box style definitions (NewMsgBoxStyle enum) |  |
 | `WdFieldMap` | class | 2.4 | Read fields from a Word document by control title, table label or paragraph label, or copy them into another's content controls | ReportFields |

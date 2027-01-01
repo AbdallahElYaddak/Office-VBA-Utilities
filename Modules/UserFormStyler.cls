@@ -14,7 +14,7 @@ Option Explicit
 ' Purpose: Window-level styling for a UserForm through the Windows API
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
 '         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
-' Version: 1.20
+' Version: 1.21
 ' Platforms: Windows (Win32 window styling: user32, gdi32, dwmapi)
 '
 ' Description:
@@ -158,6 +158,10 @@ Option Explicit
 '   and Excel, 26-10-13).
 '
 ' Change Log:
+'   v1.21 - 27-01-01
+'       * 32-bit Office: GetWindowLong and SetWindowLong call the 32-bit
+'         functions. They called 64-bit-only ones, missing from 32-bit
+'         Windows. No change in 64-bit Office; not run in 32-bit Office.
 '   v1.20 - 27-01-01
 '       * Comments only: examples and notes worded for any project.
 '   v1.19 - 26-12-24
@@ -194,8 +198,6 @@ Option Explicit
 '       * LogIt passes SourceIsLibrary:=True to WriteLog, so Tools_Log's
 '         source filter can leave out this module's INFO entries. Needs
 '         Tools_Log 2.14 or later.
-'   v1.11 - 26-10-20
-'       * GetFormHandle's Const TempCaption As String.
 '   Full wording and older entries: ChangeLogs/UserFormStyler.txt (VBA-Utilities repo)
 '=======================================================
 '===============================================================================
@@ -229,16 +231,30 @@ Option Explicit
         ByVal hRgn As LongPtr, _
         ByVal bRedraw As Long) As Long
             
+    ' 32-bit user32 exports no GetWindowLongPtrA or SetWindowLongPtrA
+    #If Win64 Then
     Private Declare PtrSafe Function GetWindowLong Lib "user32" _
         Alias "GetWindowLongPtrA" ( _
         ByVal hwnd As LongPtr, _
         ByVal nIndex As Long) As LongPtr
-            
+
     Private Declare PtrSafe Function SetWindowLong Lib "user32" _
         Alias "SetWindowLongPtrA" ( _
         ByVal hwnd As LongPtr, _
         ByVal nIndex As Long, _
         ByVal dwNewLong As LongPtr) As LongPtr
+    #Else
+    Private Declare PtrSafe Function GetWindowLong Lib "user32" _
+        Alias "GetWindowLongA" ( _
+        ByVal hwnd As LongPtr, _
+        ByVal nIndex As Long) As LongPtr
+
+    Private Declare PtrSafe Function SetWindowLong Lib "user32" _
+        Alias "SetWindowLongA" ( _
+        ByVal hwnd As LongPtr, _
+        ByVal nIndex As Long, _
+        ByVal dwNewLong As LongPtr) As LongPtr
+    #End If
     
     Private Declare PtrSafe Function FindWindow Lib "user32" _
         Alias "FindWindowA" ( _

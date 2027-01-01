@@ -5,6 +5,11 @@ Every entry in full, newest first. The module's header keeps the newest
 Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
 entry as the header words it, and it can be expanded here afterwards.
 
+v1.21 - 27-01-01
+    * 32-bit Office: GetWindowLong and SetWindowLong call the 32-bit
+      functions. They called 64-bit-only ones, missing from 32-bit
+      Windows. No change in 64-bit Office; not run in 32-bit Office.
+
 v1.20 - 27-01-01
     * Comments only: examples and notes worded for any project.
 
