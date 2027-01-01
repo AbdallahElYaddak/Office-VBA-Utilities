@@ -7,6 +7,7 @@ Option Private Module
 ' Library: VBA-Utilities
 ' Purpose: Read a ribbon's groups and their controls from its XML at run time
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.1
 ' Platforms: Windows (MSXML2.DOMDocument.6.0, Scripting.Dictionary)
 '

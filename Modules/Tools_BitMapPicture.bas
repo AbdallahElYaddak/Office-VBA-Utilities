@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Make solid-colour bitmaps and colour MultiPage page backgrounds
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.7
 ' Platforms: Windows (gdi32, user32 and kernel32 Declares; 32- and 64-bit
 '            Office)

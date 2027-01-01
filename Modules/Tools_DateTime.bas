@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Dates and times: Unix/UTC/ISO 8601, local formats, durations, weeks
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.1
 ' Platforms: Windows, Mac (untested; on Mac UtcToLocal returns its input
 '             unchanged, NowUtc raises 5, and GetDateFormat reads

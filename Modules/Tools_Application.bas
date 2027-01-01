@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Get a running Office application, or start one
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.5
 ' Platforms: Windows (GetObject / CreateObject of an Office application is
 '             COM automation)

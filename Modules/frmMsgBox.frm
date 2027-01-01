@@ -34,6 +34,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: Customizable message box dialog with advanced features
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 3.4
 ' Platforms: Windows (Sleep from kernel32, BringBoxForward from user32 and
 '            shlwapi; UserFormStyler is Win32)

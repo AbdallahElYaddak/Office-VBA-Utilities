@@ -7,6 +7,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: Deprecated - split into Tools_Strings, Tools_Shell, Tools_API and others
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 4.0
 ' Platforms: Windows, Mac (no code left)
 '

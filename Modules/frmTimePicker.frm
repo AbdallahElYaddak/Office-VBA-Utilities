@@ -19,6 +19,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: A small dialog that lets the user pick a time of day
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 3.3
 ' Platforms: Windows, Mac (untested)
 '

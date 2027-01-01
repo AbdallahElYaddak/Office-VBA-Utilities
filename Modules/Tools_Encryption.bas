@@ -5,6 +5,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Local cryptography for the add-in's stored secrets
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.5
 ' Platforms: Windows (crypt32 DPAPI, bcrypt CNG and kernel32 API;
 '            MSXML2.DOMDocument late-bound for Base64)

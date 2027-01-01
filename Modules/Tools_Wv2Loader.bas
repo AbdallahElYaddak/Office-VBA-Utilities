@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Load WebView2Loader.dll, and give each project its own WebView2 data folder
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.2
 ' Platforms: Windows (x64 only; Microsoft Edge WebView2 Runtime)
 '

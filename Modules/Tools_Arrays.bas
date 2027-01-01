@@ -8,6 +8,7 @@ Option Private Module
 ' Library: VBA-Utilities
 ' Purpose: Array manipulation and conversion utilities
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 5.2
 ' Platforms: Windows; Mac partly (GetDims uses the Win32 RtlMoveMemory, so
 '             ArrToColl, ArrToDict, ArrToJSON, GetDimsAndBounds,

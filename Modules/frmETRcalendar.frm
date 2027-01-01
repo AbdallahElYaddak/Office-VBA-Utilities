@@ -19,6 +19,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: A borderless calendar date picker with colour themes
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 3.4
 ' Platforms: Windows (UserFormStyler's Win32 window styling; the clock's
 '            SafeTimer)

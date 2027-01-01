@@ -7,6 +7,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: Judge whether an API call's result is usable
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.2
 ' Platforms: Windows, Mac (untested)
 '

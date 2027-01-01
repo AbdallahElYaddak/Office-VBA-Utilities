@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Color conversion, components, luminance and Office dark-mode test
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.8
 ' Platforms: Windows (GetSysColor from user32.dll for system colors;
 '             IsDarkModeSelected reads the registry through Tools_Reg)

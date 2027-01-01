@@ -15,6 +15,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: A worksheet block under one header row, used as a table: columns by header, sort, find, delete rows
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.1
 ' Platforms: Windows, Mac (untested; PreserveDateFilters reads the
 '            workbook's XML on Windows only - on a Mac date-group filters

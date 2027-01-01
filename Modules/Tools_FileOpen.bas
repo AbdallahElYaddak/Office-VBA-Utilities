@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Open workbooks, CSV files and documents, asking for the file when it is missing
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.0
 ' Platforms: Windows; Mac (untested; Opener hands files that are not
 '             workbooks to their default program on Windows only)

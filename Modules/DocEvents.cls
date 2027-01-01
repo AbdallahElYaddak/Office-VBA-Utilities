@@ -14,6 +14,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Content-control events of several Word documents, raised as one set of typed events
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.0
 ' Platforms: Windows, Mac (untested)
 '

@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Monitor, DPI and window-to-monitor information from the Windows API
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.6
 ' Platforms: Windows (user32, gdi32 and kernel32 Declares; per-monitor DPI
 '            through GetDpiForWindow from Windows 10 1607, the system

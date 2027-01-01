@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Create ZIP archives, add files and folders to them, extract them
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.5
 ' Platforms: Windows (Shell.Application zip folders,
 '            Scripting.FileSystemObject, kernel32 Sleep)

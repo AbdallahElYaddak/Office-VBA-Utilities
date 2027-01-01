@@ -10,6 +10,7 @@ Option Explicit
 '             names do not clash with Tools_Boost, but the two keep
 '             separate boost levels, so use one or the other.
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.6
 ' Platforms: Windows, Mac (untested)
 '

@@ -7,6 +7,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: Sort a worksheet range on one or more key columns in one call
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.3
 ' Platforms: Windows, Mac (untested)
 '

@@ -7,6 +7,7 @@ Option Private Module
 ' Library: VBA-Utilities
 ' Purpose: Invalidate a ribbon group together with the controls inside it
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.0
 ' Platforms: Windows, Mac (untested)
 '

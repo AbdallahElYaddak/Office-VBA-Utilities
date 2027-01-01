@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Show the Windows color dialog and return the chosen color
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.1
 ' Platforms: Windows (ChooseColorW from comdlg32.dll; 32- and 64-bit Office,
 '            64-bit tested)

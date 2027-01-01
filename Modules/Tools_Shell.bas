@@ -7,6 +7,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: Run a command line hidden and wait for it, optionally returning its output
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.2
 ' Platforms: Windows (kernel32 OpenProcess / WaitForSingleObject, cmd.exe)
 '

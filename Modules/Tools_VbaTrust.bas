@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Check, read and turn on "Trust access to the VBA project object model"
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.0
 ' Platforms: Windows, Mac (untested; on Mac only IsVBProjectTrusted works:
 '            the setting is neither read nor written)

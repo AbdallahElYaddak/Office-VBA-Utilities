@@ -15,6 +15,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: Collection manager for UserForm control events and validation handling
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 4.0
 ' Platforms: Windows, Mac (untested)
 '

@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Application logging utility for diagnostics
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 3.1
 ' Platforms: Windows (the log folder is made by Tools_FileFolder.CreateDir,
 '             which uses Scripting.FileSystemObject; lines are written with

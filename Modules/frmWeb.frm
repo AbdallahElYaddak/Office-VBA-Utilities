@@ -20,6 +20,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Modal UserForm that hosts a WebView2 browser showing a web page
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.13
 ' Platforms: Windows (x64 only; Microsoft Edge WebView2)
 '

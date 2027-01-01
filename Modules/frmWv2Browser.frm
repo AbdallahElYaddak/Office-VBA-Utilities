@@ -20,6 +20,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: UserForm hosting a Wv2Browser (tabs, optional tab bar and nav bar), modal or modeless
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.0
 ' Platforms: Windows (x64 only; Microsoft Edge WebView2 Runtime)
 '

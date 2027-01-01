@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Unicode-safe folder enumeration and path tests through the Win32 W APIs.
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.4
 ' Platforms: Windows; Mac partly (IsFolder, FileExists and MovePath only;
 '            Mac untested)

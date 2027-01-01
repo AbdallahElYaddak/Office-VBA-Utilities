@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Move the mouse pointer to a screen position
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.1
 ' Platforms: Windows (user32 SetCursorPos; the scaling factor comes from
 '            Tools_MonitorInfo, Windows only)

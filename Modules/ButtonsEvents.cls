@@ -14,6 +14,7 @@ Option Explicit
 ' Purpose: Event sink for dynamically created CommandButton, Label and
 '          TextBox controls on a UserForm
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.5
 ' Platforms: Windows, Mac (untested)
 '

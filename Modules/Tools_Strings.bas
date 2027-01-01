@@ -7,6 +7,7 @@ Option Compare Text
 ' Library: VBA-Utilities
 ' Purpose: String helpers - clean names, find whole words, strip characters, ordinals, padding
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.3
 ' Platforms: Windows, Mac (untested)
 '

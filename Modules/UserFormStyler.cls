@@ -13,6 +13,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Window-level styling for a UserForm through the Windows API
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.20
 ' Platforms: Windows (Win32 window styling: user32, gdi32, dwmapi)
 '

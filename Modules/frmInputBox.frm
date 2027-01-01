@@ -20,6 +20,7 @@ Option Compare Text
 ' Purpose: Custom InputBox replacement with password mode, cancel detection
 '          and several fields in one prompt
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 5.1
 ' Platforms: Windows (UserFormStyler's Win32 window styling)
 '

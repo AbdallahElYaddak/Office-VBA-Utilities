@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Show a web page in a Wv2 browser window (frmWv2Browser), modal or modeless
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.0
 ' Platforms: Windows (x64 only; Microsoft Edge WebView2 Runtime)
 '

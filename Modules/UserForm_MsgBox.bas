@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Custom message box style definitions (NewMsgBoxStyle enum)
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.4
 ' Platforms: Windows, Mac (an enum only; frmMsgBox itself is Windows)
 '

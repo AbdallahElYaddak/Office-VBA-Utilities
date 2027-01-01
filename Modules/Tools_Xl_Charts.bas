@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Save a chart's look as a chart template, and apply a template to a chart
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.0
 ' Platforms: Windows, Mac (untested; SaveTemplate needs TEMP, which Mac
 '            does not set, so there it returns "")

@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Speed up and quieten any Office host while code runs, per instance
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.1
 ' Platforms: Windows, Mac (untested; on Mac the instance key falls back to
 '             ObjPtr)

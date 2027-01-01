@@ -9,6 +9,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Add or replace a worksheet by name, and find sheets by name or pattern
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.2
 ' Platforms: Windows, Mac (untested; on Mac CleanSheetName uses a plain
 '            character replace instead of VBScript.RegExp; on Windows,

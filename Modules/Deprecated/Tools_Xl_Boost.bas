@@ -10,6 +10,7 @@ Option Explicit
 '             both: Tools_Xl_Boost and Tools_Boost define the same
 '             Public names (Boost, EndAll, PrintTimer).
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.6
 ' Platforms: Windows, Mac (untested)
 '

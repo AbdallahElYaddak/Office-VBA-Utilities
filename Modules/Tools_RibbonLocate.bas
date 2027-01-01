@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Find where a ribbon control sits on screen, through UI Automation
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 2.8
 ' Platforms: Windows (UI Automation and MSAA; GetScalingFactor needs
 '            Windows 10 1607 or later)

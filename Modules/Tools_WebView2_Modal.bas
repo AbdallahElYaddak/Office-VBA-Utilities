@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: Show a web page inside the Office host as a modal WebView2 window
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 3.0
 ' Platforms: Windows (x64 only; Microsoft Edge WebView2)
 '

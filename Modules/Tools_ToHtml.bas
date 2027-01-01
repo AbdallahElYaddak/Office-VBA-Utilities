@@ -6,6 +6,7 @@ Option Explicit
 ' Library: VBA-Utilities
 ' Purpose: An Excel range, a Word range or a Word document as an HTML string
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 1.2
 ' Platforms: Windows (Scripting.FileSystemObject, ADODB.Stream; paths
 '             built with "\")

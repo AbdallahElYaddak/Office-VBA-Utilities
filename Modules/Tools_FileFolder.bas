@@ -8,6 +8,7 @@ Option Private Module
 ' Library: VBA-Utilities
 ' Purpose: File and folder operations
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
+'         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
 ' Version: 4.5
 ' Platforms: Windows; Mac partly (the file pickers and path helpers have Mac
 '             branches; most procedures use Scripting.FileSystemObject,
