@@ -51,7 +51,7 @@ to expect there.
 | `Tools_Encryption` | module | 1.5 | Local cryptography for the add-in's stored secrets |  |
 | `Tools_FileFolder` | module | 4.5 | File and folder operations |  |
 | `Tools_FileOpen` | module | 2.0 | Open workbooks, CSV files and documents, asking for the file when it is missing | OpenerModule, Opener_mod |
-| `Tools_FileSystem` | module | 1.4 | Unicode-safe folder enumeration and path tests through the Win32 W APIs. |  |
+| `Tools_FileSystem` | module | 1.5 | Unicode-safe folder enumeration and path tests through the Win32 W APIs. |  |
 | `Tools_GDIPlus` | module | 1.6 | Load image files through GDI+ and draw rounded colour bitmaps |  |
 | `Tools_GoToLink` | module | 2.14 | Open a URL, file or folder in its default application |  |
 | `Tools_HTML` | module | 2.0 | Pretty-print HTML, one block tag per line, indented by depth | HTMLFormatter |
@@ -118,7 +118,7 @@ to expect there.
 | `frmProgressBar` | form | 2.11 | Multi-level progress bar with a spinner and a Cancel |  |
 | `frmTimePicker` | form | 3.3 | A small dialog that lets the user pick a time of day |  |
 | `frmWeb` | form | 1.13 | Modal UserForm that hosts a WebView2 browser showing a web page |  |
-| `frmWv2Browser` | form | 2.0 | UserForm hosting a Wv2Browser (tabs, optional tab bar and nav bar), modal or modeless |  |
+| `frmWv2Browser` | form | 2.1 | UserForm hosting a Wv2Browser (tabs, optional tab bar and nav bar), modal or modeless |  |
 
 ### Deprecated
 

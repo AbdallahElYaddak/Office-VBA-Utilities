@@ -5,6 +5,9 @@ Every entry in full, newest first. The module's header keeps the newest
 Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
 entry as the header words it, and it can be expanded here afterwards.
 
+v2.1 - 27-01-02
+    * OnPaneFavicon: local names only (HNew, GdipToken, HBmp).
+
 v2.0 - 27-01-01
     * Configure: new optional CloseMessage, the web message that closes the window.
       Default "": no message does; it was always one fixed message.

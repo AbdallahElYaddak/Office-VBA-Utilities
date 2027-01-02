@@ -43,9 +43,15 @@ Shift-JIS, ...), so bytes cp1252 does not define are normal and must survive.
 cp1252 is used only to read text for analysis.
 
 Author : Abdallah Ali
-Version: 1.54
+Version: 1.55
 
 Change Log:
+  v1.55 - 27-01-02
+    * changelog and backup: a Change Log ends at the next section of the
+      banner, the first line back at the "Change Log:" line's indent. It
+      ran to the closing banner rule, so a licence notice placed after
+      the log was archived as part of its oldest entry. A log whose own
+      entries sit at that indent still runs to the banner rule.
   v1.54 - 27-01-01
     * The README's template is scripts/readme_template.md (it was a string
       here), so the public repository has its own.
@@ -3057,18 +3063,30 @@ def bump(v):
 # short: what changed. ChangeLogs/<Module>.txt keeps every entry in full,
 # newest first - the header is the summary, the archive the record.
 
+def comment_indent(ln):
+    """Columns between a comment line's apostrophe and its text."""
+    s = ln.strip()[1:].expandtabs(4)
+    return len(s) - len(s.lstrip())
+
+
 def changelog_span(lines):
     """(head, end): the "Change Log:" line and the line after its section -
-    the closing banner rule, or the first line that is not a comment. None
-    when no Change Log comes before the first procedure."""
+    the next section (the first line back at the "Change Log:" line's
+    indent, in a log whose entries are deeper than that), the closing banner
+    rule, or the first line that is not a comment. None when no Change Log
+    comes before the first procedure."""
     for i, ln in enumerate(lines):
         code, _ = split_comment(ln)
         if PROC_RE.match(code.strip()):
             return None
         if LOG_HEAD_RE.match(ln):
-            j = i + 1
+            j, base, deeper = i + 1, comment_indent(ln), False
             while j < len(lines) and lines[j].lstrip().startswith("'") \
                     and not lines[j].lstrip().startswith("'===="):
+                if LOG_ENTRY_RE.match(lines[j]) and comment_indent(lines[j]) > base:
+                    deeper = True
+                elif deeper and lines[j].strip() != "'" and comment_indent(lines[j]) <= base:
+                    break
                 j += 1
             return i, j
     return None

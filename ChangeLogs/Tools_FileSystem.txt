@@ -5,6 +5,17 @@ Every entry in full, newest first. The module's header keeps the newest
 Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
 entry as the header words it, and it can be expanded here afterwards.
 
+v1.5 - 27-01-02
+    * FileExistsTimed added: FileExists with a time limit (default
+      1000 ms), for network paths. It answers feFound, feMissing or
+      feNoAnswer (Public Enum FileAnswer), so a dead server is not
+      taken for a deleted file. GetFileAttributesW on a dead address
+      froze Excel for 45 s. Written new from Pending's
+      Tools_NetFileExists (FileExistsFast), which never returned True:
+      it opened cmd.exe without the right to read its exit code.
+      Here only cmd.exe ending in time counts; on a timeout it is
+      ended, and FileExistsFast left it running.
+
 v1.4 - 26-11-02
     * FileModifiedUtc added: a file's last-write time in UTC, read with
       GetFileAttributesExW and converted with no time zone. VBA's

@@ -7,9 +7,9 @@ Option Explicit
 ' Purpose: Unicode-safe folder enumeration and path tests through the Win32 W APIs.
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
 '         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
-' Version: 1.4
-' Platforms: Windows; Mac partly (IsFolder, FileExists and MovePath only;
-'            Mac untested)
+' Version: 1.5
+' Platforms: Windows; Mac partly (IsFolder, FileExists and MovePath only, and
+'            FileExistsTimed without its limit; Mac untested)
 '
 ' Description:
 '   VBA's native file statements - Dir, MkDir, Kill, Name, GetAttr, Open -
@@ -53,6 +53,10 @@ Option Explicit
 '   fallback. ListFolder returns an array of a user-defined type, which
 '   Application.Run cannot marshal - call it from VBA, not over COM.
 '
+'   FileExists and IsFolder wait as long as Windows does: on a server that is
+'   down they froze Excel for 45 seconds. FileExistsTimed asks with a time
+'   limit, and tells "missing" from "no answer".
+'
 ' Usage:
 '   Dim Items() As FolderItem
 '   Dim i As Long
@@ -81,6 +85,7 @@ Option Explicit
 '   If IsFolder(SomePath) Then ...      ' replaces GetAttr, FSO.FolderExists
 '   If FileExists(SomePath) Then ...    ' replaces Dir()
 '   rc = MovePath(OldPath, NewPath)     ' 0, or a Win32 error code
+'   If FileExistsTimed("\\server\share\a.xlsx") = feFound Then ...
 '   Stamp = FileModifiedUtc(SomePath)   ' last write, UTC; replaces FileDateTime
 '
 '   ' Re-prefix before opening something the walk found deep in a tree.
@@ -94,9 +99,13 @@ Option Explicit
 ' Dependencies:
 '   - Reference: no project reference - Win32 API (kernel32) only, no
 '     FileSystemObject and no ADODB
-'   - Host: Any (Windows; on Mac only IsFolder, FileExists and MovePath)
+'   - Host: Any (Windows; on Mac only IsFolder, FileExists and MovePath,
+'     and FileExistsTimed without its time limit)
 '
 ' Change Log:
+'   v1.5 - 27-01-02
+'       * FileExistsTimed added: FileExists with a time limit, for network
+'         paths; answers found, missing or no answer (FileAnswer).
 '   v1.4 - 26-11-02
 '       * FileModifiedUtc added: a file's last-write time in UTC, unmoved
 '         by DST changes (FileDateTime moves an hour).
@@ -177,6 +186,14 @@ Public Type FolderItem
     Attributes As Long                  ' raw FILE_ATTRIBUTE_* bits
 End Type
 
+' FileExistsTimed's answers. Compare with = feFound: feNoAnswer is not 0, so a
+' bare If on the result would take it for True.
+Public Enum FileAnswer
+    feMissing = 0
+    feFound = 1
+    feNoAnswer = 2
+End Enum
+
 '--- API ---------------------------------------------------------------
 
 Private Declare PtrSafe Function FindFirstFileW Lib "kernel32" ( _
@@ -225,6 +242,26 @@ Private Declare PtrSafe Function SystemTimeToTzSpecificLocalTime Lib "kernel32" 
     ByRef lpUniversalTime As SYSTEMTIME, _
     ByRef lpLocalTime As SYSTEMTIME) As Long
 
+Private Declare PtrSafe Function SetEnvironmentVariableW Lib "kernel32" ( _
+    ByVal lpName As LongPtr, _
+    ByVal lpValue As LongPtr) As Long
+
+Private Declare PtrSafe Function OpenProcess Lib "kernel32" ( _
+    ByVal dwDesiredAccess As Long, _
+    ByVal bInheritHandle As Long, _
+    ByVal dwProcessId As Long) As LongPtr
+
+Private Declare PtrSafe Function WaitForSingleObject Lib "kernel32" ( _
+    ByVal hHandle As LongPtr, _
+    ByVal dwMilliseconds As Long) As Long
+
+Private Declare PtrSafe Function TerminateProcess Lib "kernel32" ( _
+    ByVal hProcess As LongPtr, _
+    ByVal uExitCode As Long) As Long
+
+Private Declare PtrSafe Function CloseHandle Lib "kernel32" ( _
+    ByVal hObject As LongPtr) As Long
+
 '--- Constants ---------------------------------------------------------
 
 Public Const FILE_ATTRIBUTE_READONLY As Long = &H1
@@ -238,6 +275,17 @@ Public Const ERROR_FILE_EXISTS As Long = 80
 Public Const ERROR_ALREADY_EXISTS As Long = 183
 
 Private Const MOVEFILE_COPY_ALLOWED As Long = &H2
+
+' FileExistsTimed: process rights, wait result and Win32 error codes
+Private Const PROCESS_TERMINATE As Long = &H1
+Private Const SYNCHRONIZE As Long = &H100000
+Private Const WAIT_OBJECT_0 As Long = 0
+Private Const ERROR_FILE_NOT_FOUND As Long = 2
+Private Const ERROR_PATH_NOT_FOUND As Long = 3
+Private Const ERROR_INVALID_PARAMETER As Long = 87
+Private Const ERROR_INVALID_NAME As Long = 123
+Private Const PROBE_VARIABLE As String = "VBA_FILE_PROBE"
+
 Private Const GET_FILE_EX_INFO_STANDARD As Long = 0
 
 ' Declared As Long, not As LongPtr: VBA will not take LongPtr on a Const, and
@@ -464,6 +512,113 @@ Public Function FileExists(ByVal Path As String) As Boolean
 
     FileExists = (Attributes And FILE_ATTRIBUTE_DIRECTORY) = 0
 #End If
+End Function
+
+
+'-------------------------------------------------------
+' Function: FileExistsTimed
+' Purpose: FileExists with a time limit, for a path whose server may be down.
+'
+' Description:
+'   A hidden cmd.exe looks at the path first, so a dead server holds up that
+'   process and not Office. If it ends in time, the path answers and Windows
+'   is asked directly; if not, it is ended and the answer is feNoAnswer.
+'   Starting cmd.exe takes about 0.1 to 0.3 s a call, so use FileExists for
+'   local files. Office waits, without DoEvents, until the answer or the
+'   limit. On Mac there is no limit: it is FileExists.
+'
+' Parameters:
+'   Path      - any path, without wildcards.
+'   TimeoutMs - longest wait for the path, in milliseconds. Default 1000. The
+'               first contact with a slow server can need more.
+'
+' Returns:
+'   feFound    - an existing file.
+'   feMissing  - no such file, or it is a folder.
+'   feNoAnswer - it could not be told: no answer in time, server or share not
+'                found, access denied, or cmd.exe could not be started.
+'
+' Usage:
+'   Select Case FileExistsTimed("\\server\share\data.xlsx", 2000)
+'       Case feFound: ...
+'       Case feMissing: ...
+'       Case feNoAnswer: ...
+'   End Select
+'-------------------------------------------------------
+Public Function FileExistsTimed(ByVal Path As String, _
+                                Optional ByVal TimeoutMs As Long = 1000) As FileAnswer
+#If Mac Then
+    If FileExists(Path) Then FileExistsTimed = feFound
+#Else
+    Dim Attributes As Long
+
+    ' No file name holds a quote, and one would end the quoted path in cmd
+    If Len(Path) = 0 Or InStr(Path, """") > 0 Then Exit Function
+
+    If Not PathAnswers(Path, TimeoutMs) Then
+        FileExistsTimed = feNoAnswer
+        Exit Function
+    End If
+
+    Attributes = GetFileAttributesW(StrPtr(Path))
+    If Attributes <> INVALID_FILE_ATTRIBUTES Then
+        If (Attributes And FILE_ATTRIBUTE_DIRECTORY) = 0 Then FileExistsTimed = feFound
+        Exit Function
+    End If
+
+    Select Case Err.LastDllError
+        Case ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_INVALID_NAME
+            FileExistsTimed = feMissing
+        Case Else
+            FileExistsTimed = feNoAnswer
+    End Select
+#End If
+End Function
+
+
+'-------------------------------------------------------
+' Function: PathAnswers
+' Purpose: True when a hidden cmd.exe can look at the path within the limit.
+'
+' Description:
+'   Only whether cmd.exe ends in time counts, not what it found: on a share,
+'   its "if exist" takes a file for a folder. The path travels in an
+'   environment variable, so &, %, ^, ! and Unicode names arrive intact.
+'
+' Parameters:
+'   Path      - the path, without a quote in it.
+'   TimeoutMs - longest wait in milliseconds; below 0 counts as 0.
+'
+' Returns:
+'   False on a timeout (cmd.exe is then ended) or when it could not be run.
+'
+' Usage:
+'   If Not PathAnswers(Path, 1000) Then ...
+'-------------------------------------------------------
+Private Function PathAnswers(ByVal Path As String, ByVal TimeoutMs As Long) As Boolean
+    Dim Process As LongPtr
+    Dim ProcessId As Long
+
+    If TimeoutMs < 0 Then TimeoutMs = 0     ' -1 would wait for ever
+
+    SetEnvironmentVariableW StrPtr(PROBE_VARIABLE), StrPtr(Path)
+    On Error Resume Next
+    ProcessId = CLng(Shell("cmd.exe /d /v:off /c if exist ""%" & PROBE_VARIABLE & "%"" exit", vbHide))
+    Err.Clear
+    On Error GoTo 0
+    SetEnvironmentVariableW StrPtr(PROBE_VARIABLE), 0
+    If ProcessId = 0 Then Exit Function
+
+    Process = OpenProcess(SYNCHRONIZE Or PROCESS_TERMINATE, 0, ProcessId)
+    If Process = 0 Then
+        ' Already ended: its id is no longer valid
+        PathAnswers = (Err.LastDllError = ERROR_INVALID_PARAMETER)
+        Exit Function
+    End If
+
+    PathAnswers = (WaitForSingleObject(Process, TimeoutMs) = WAIT_OBJECT_0)
+    If Not PathAnswers Then TerminateProcess Process, 1
+    CloseHandle Process
 End Function
 
 

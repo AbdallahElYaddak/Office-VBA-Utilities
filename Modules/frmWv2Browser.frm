@@ -21,7 +21,7 @@ Option Explicit
 ' Purpose: UserForm hosting a Wv2Browser (tabs, optional tab bar and nav bar), modal or modeless
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
 '         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
-' Version: 2.0
+' Version: 2.1
 ' Platforms: Windows (x64 only; Microsoft Edge WebView2 Runtime)
 '
 ' Description:
@@ -226,6 +226,8 @@ Option Explicit
 '                     in the Office file, so importing never sets it.
 '
 ' Change Log:
+'   v2.1 - 27-01-02
+'       * OnPaneFavicon: local names only (HNew, GdipToken, HBmp).
 '   v2.0 - 27-01-01
 '       * Configure: new optional CloseMessage, the web message that closes the window.
 '         Default "": no message does; it was always one fixed message.
@@ -269,11 +271,6 @@ Option Explicit
 '         owner and its own taskbar button, so the host's window can come in
 '         front of it (UnOwn). SizeToMonitor reads the host's window saved at
 '         the first Activate (m_hHost), not the owner.
-'   v1.3 - 26-11-10
-'       * Configure: optional Modal and AppLinks. With AppLinks, an app link
-'         the first tab follows goes to the project's Wv2_OnAppLink instead of
-'         Edge's prompt; modal closes, modeless stays open. New
-'         OnPaneNavigationStarting, AppLink, RunAppLinkHook, ShutdownBrowser.
 '   Full wording and older entries: ChangeLogs/frmWv2Browser.txt (VBA-Utilities repo)
 '=======================================================
 
@@ -1226,10 +1223,10 @@ End Function
 '=======================================================
 Public Sub OnPaneFavicon(ByVal Pane As Wv2Pane, ByRef Png() As Byte)
     Dim HForm As LongPtr
-    Dim hNew As LongPtr
+    Dim HNew As LongPtr
     Dim pStream As LongPtr
-    Dim Token As LongPtr
-    Dim Bitmap As LongPtr
+    Dim GdipToken As LongPtr
+    Dim HBmp As LongPtr
     Dim Inp As FAV_GDIPLUS_INPUT
     Dim Step As String
 
@@ -1240,25 +1237,25 @@ Public Sub OnPaneFavicon(ByVal Pane As Wv2Pane, ByRef Png() As Byte)
 
     Inp.GdiplusVersion = 1
     Step = "GdiplusStartup"
-    If GdiplusStartup(Token, Inp, 0) <> 0 Then GoTo Refused
+    If GdiplusStartup(GdipToken, Inp, 0) <> 0 Then GoTo Refused
     Step = "SHCreateMemStream"
     pStream = SHCreateMemStream(Png(LBound(Png)), UBound(Png) - LBound(Png) + 1)
     If pStream <> 0 Then
         Step = "GdipCreateBitmapFromStream"
-        If GdipCreateBitmapFromStream(pStream, Bitmap) = 0 Then
+        If GdipCreateBitmapFromStream(pStream, HBmp) = 0 Then
             Step = "GdipCreateHICONFromBitmap"
-            If GdipCreateHICONFromBitmap(Bitmap, hNew) <> 0 Then hNew = 0
-            GdipDisposeImage Bitmap
+            If GdipCreateHICONFromBitmap(HBmp, HNew) <> 0 Then HNew = 0
+            GdipDisposeImage HBmp
         End If
         ComRelease pStream
     End If
-    GdiplusShutdown Token
-    If hNew = 0 Then GoTo Refused
+    GdiplusShutdown GdipToken
+    If HNew = 0 Then GoTo Refused
 
-    SendMessageW HForm, WM_SETICON, ICON_SMALL, hNew
-    SendMessageW HForm, WM_SETICON, ICON_BIG, hNew
+    SendMessageW HForm, WM_SETICON, ICON_SMALL, HNew
+    SendMessageW HForm, WM_SETICON, ICON_BIG, HNew
     If m_hIcon <> 0 Then DestroyIcon m_hIcon
-    m_hIcon = hNew
+    m_hIcon = HNew
     Exit Sub
 Refused:
     LogIt LOG_WARNING, "OnPaneFavicon", "The favicon could not be made an icon (" & Step & "); the window keeps its icon"

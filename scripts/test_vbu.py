@@ -3245,6 +3245,30 @@ class ChangelogArchive(unittest.TestCase):
         self.assertEqual((text, arch), (src, None))
         self.assertIn("more than once", notes[0])
 
+    LICENCE = ["'", "' Engine licence:", "'   MIT License", "'", "'   Permission is hereby granted"]
+
+    def test_section_after_the_log_is_not_archived(self):
+        src = logged("Tools_T", self.VERS, {"2.0": self.LICENCE})
+        text, arch, _ = vbu.archive_changelog(src, "Tools_T")
+        self.assertEqual([v for v, _ in vbu.parse_archive(arch)], self.VERS)
+        self.assertNotIn("licence", arch)
+        self.assertNotIn("Permission", arch)
+        # the header keeps the section, below the pointer line that closes the log
+        self.assertEqual(self.header_versions(text), self.VERS[:10])
+        self.assertIn("\r\n".join([vbu.LOG_POINTER % "Tools_T"] + self.LICENCE + ["'===="]), text)
+        self.assertEqual(vbu.archive_changelog(text, "Tools_T", arch), (text, arch, []))
+
+    def test_blank_line_between_entries_does_not_end_the_log(self):
+        src = logged("Tools_T", ["1.1", "1.0"], {"1.1": ["'"]})
+        self.assertEqual(self.header_versions(src), ["1.1", "1.0"])
+
+    def test_log_flush_with_its_heading_runs_to_the_banner_rule(self):
+        src = logged("Tools_T", ["1.1", "1.0"], {"1.1": ["' Note: still about 1.1"]})
+        src = src.replace("'   v1.", "' v1.")
+        self.assertEqual(self.header_versions(src), ["1.1", "1.0"])
+        _, arch, _ = vbu.archive_changelog(src, "Tools_T")
+        self.assertIn("Note: still about 1.1", arch.split("\r\n"))
+
     def test_no_change_log(self):
         src = 'Attribute VB_Name = "X"\r\nPublic Sub Foo()\r\nEnd Sub\r\n'
         self.assertEqual(vbu.archive_changelog(src, "X")[:2], (src, None))
