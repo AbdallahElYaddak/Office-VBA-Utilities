@@ -7,7 +7,7 @@ Option Explicit
 ' Purpose: Close other programs' windows by a text in their title
 ' Author: Abdallah Ali (https://www.upwork.com/freelancers/~01634a33519e319078)
 '         Latest version: https://github.com/AbdallahElYaddak/Office-VBA-Utilities
-' Version: 2.0
+' Version: 2.1
 ' Platforms: Windows (user32, kernel32; 32- and 64-bit Office, 64-bit tested)
 '
 ' Description:
@@ -22,7 +22,11 @@ Option Explicit
 '   was meant for, so use a text only the right window has, such as a
 '   whole file name. Upper and lower case count as the same. Hidden
 '   windows and those of the Office program running the code are left
-'   out unless asked for. A browser closes the window with all its tabs.
+'   out unless asked for.
+'
+'   In a program with tabs, the title shows only the tab in front: a
+'   file in a tab behind is not found, and closing the window closes
+'   all its tabs.
 '
 ' Usage:
 '   Dim StillOpen As Long
@@ -56,6 +60,8 @@ Option Explicit
 '                     sets it.
 '
 ' Change Log:
+'   v2.1 - 27-01-02
+'       * Description: what happens in a program with tabs. No code changed.
 '   v2.0 - 27-01-02
 '       * Promoted from Pending. CloseFilesContaining is now
 '         CloseWindowsByTitle, a Function returning how many windows it

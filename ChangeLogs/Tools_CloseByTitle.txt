@@ -5,6 +5,9 @@ Every entry in full, newest first. The module's header keeps the newest
 Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
 entry as the header words it, and it can be expanded here afterwards.
 
+v2.1 - 27-01-02
+    * Description: what happens in a program with tabs. No code changed.
+
 v2.0 - 27-01-02
     * Promoted from Pending. CloseFilesContaining is now
       CloseWindowsByTitle, a Function returning how many windows it
