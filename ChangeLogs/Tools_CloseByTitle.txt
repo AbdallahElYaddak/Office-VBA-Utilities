@@ -1,0 +1,24 @@
+Tools_CloseByTitle - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 27-01-02
+    * Promoted from Pending. CloseFilesContaining is now
+      CloseWindowsByTitle, a Function returning how many windows it
+      asked to close; WaitSeconds and StillOpen are new.
+    * ListWindowsByTitle: the titles a text matches, closing nothing.
+    * A text under 4 characters is refused (an empty one matched every
+      window with a title).
+    * Hidden windows and the running Office program's own are left out
+      unless asked for; upper and lower case no longer matter.
+    * Finds the windows first, then closes them (one that closed at
+      once ended the search, and the rest stayed open).
+    * Titles are read as Unicode; handles are LongPtr.
+    * Closes as the X does (SC_CLOSE, was WM_CLOSE).
+    * Removed test, which closed one project's windows.
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb (was CloseFilesContaining); house documentation added

@@ -120,6 +120,24 @@
         "Tools_Xl_Boost": {}
       }
     },
+    "Tools_CloseByTitle": {
+      "aliases": [
+        "CloseFilesContaining"
+      ],
+      "breaking": [
+        {
+          "note": "was CloseFilesContaining. A text under 4 characters closes nothing and returns -1; hidden windows and those of the running Office program are left out unless IncludeHidden / IncludeOwnApp is True; upper and lower case no longer matter; a window with a dialog open over it stays open. The first parameter is TitleText (was pFName): change a call that names it.",
+          "proc": "CloseWindowsByTitle",
+          "since": "2.0"
+        }
+      ],
+      "removed": {
+        "test": "a manual check that closed one project's windows"
+      },
+      "renamed": {
+        "CloseFilesContaining": "CloseWindowsByTitle"
+      }
+    },
     "Tools_ColorPicker": {
       "aliases": [
         "modColorSelector"

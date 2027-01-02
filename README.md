@@ -45,6 +45,7 @@ to expect there.
 | `Tools_Arrays` | module | 5.2 | Array manipulation and conversion utilities |  |
 | `Tools_BitMapPicture` | module | 2.7 | Make solid-colour bitmaps and colour MultiPage page backgrounds |  |
 | `Tools_Boost` | module | 2.1 | Speed up and quieten any Office host while code runs, per instance |  |
+| `Tools_CloseByTitle` | module | 2.0 | Close other programs' windows by a text in their title | CloseFilesContaining |
 | `Tools_ColorPicker` | module | 2.1 | Show the Windows color dialog and return the chosen color | modColorSelector |
 | `Tools_Colors` | module | 2.8 | Color conversion, components, luminance and Office dark-mode test |  |
 | `Tools_DateTime` | module | 2.1 | Dates and times: Unix/UTC/ISO 8601, local formats, durations, weeks |  |
