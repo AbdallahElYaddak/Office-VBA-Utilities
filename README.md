@@ -110,11 +110,13 @@ to expect there.
 | `Wv2Pane` | class | 1.13 | One WebView2 view per tab: controller, events, script, DOM access, network log |  |
 | `Wv2SettingsBridge` | class | 1.2 | Search-engine settings for the settings page (a host object), saved to a file |  |
 | `Wv2TabBar` | class | 1.3 | Tab strip for Wv2Browser, drawn in its own WebView2 pane with generated HTML/JS |  |
+| `XlMultiSelect` | class | 1.0 | Double-clicking a worksheet cell opens a tick list, and the cell takes the ticked options |  |
 | `XlTable` | class | 2.1 | A worksheet block under one header row, used as a table: columns by header, sort, find, delete rows | Table |
 | `XlTableColumn` | class | 2.0 | One column of an XlTable: header text, cell range, data range, unique values | TableColumn |
 | `frmETRcalendar` | form | 3.4 | A borderless calendar date picker with colour themes |  |
 | `frmInputBox` | form | 5.1 | Custom InputBox replacement with password mode, cancel detection |  |
 | `frmMsgBox` | form | 3.4 | Customizable message box dialog with advanced features |  |
+| `frmMultiSelect` | form | 2.0 | A dialog with a tick list: several items can be picked from a list |  |
 | `frmProgressBar` | form | 2.11 | Multi-level progress bar with a spinner and a Cancel |  |
 | `frmTimePicker` | form | 3.3 | A small dialog that lets the user pick a time of day |  |
 | `frmWeb` | form | 1.13 | Modal UserForm that hosts a WebView2 browser showing a web page |  |

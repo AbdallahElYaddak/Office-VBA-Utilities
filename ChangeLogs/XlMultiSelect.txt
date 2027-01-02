@@ -1,0 +1,14 @@
+XlMultiSelect - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v1.0 - 27-01-02
+    * New: the worksheet part of frmMultiSelect 1.0, now a class of its
+      own. SetRngOptions is Attach, and Seperator is Separator, which
+      can now be set.
+    * OK writes to the cell that was double-clicked (was: the active cell).
+    * All the columns and the first filled row of an options block are
+      read (was: the first column, without the first used row).

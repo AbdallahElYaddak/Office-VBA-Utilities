@@ -817,6 +817,12 @@
         }
       ]
     },
+    "frmMultiSelect": {
+      "removed": {
+        "Seperator": "moved to XlMultiSelect, spelled Separator, and it can be set there",
+        "SetRngOptions": "frmMultiSelect 2.0 is a picker only: XlMultiSelect.Attach ties a range to its options. Keep the XlMultiSelect object in a module variable"
+      }
+    },
     "frmProgressBar": {
       "renamed": {
         "Reset": "ResetBars"

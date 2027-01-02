@@ -1,0 +1,7 @@
+frmMultiSelect  [W 247.5] [H 332.25]  [client 235.5 x 303]  [Caption 'Add/Remove Selections']
+    btnCancel                  ICommandButton   L 168      T 264      W 54       H 24       Tab 5    Vis True   'Cancel'
+    btnOk                      ICommandButton   L 110      T 264      W 54       H 24       Tab 4    Vis True   'Ok'
+    ckSelectAll                IMdcCheckBox     L 18       T 30       W 108      H 18       Tab 2    Vis True   'Select All'
+    lbSearch                   ILabelControl    L 15       T 9        W 40       H 12       Tab 0    Vis True   'Search:'
+    liOptions                  IMdcList         L 15       T 51.75    W 207      H 201.05   Tab 3    Vis True   ''
+    tbSearch                   IMdcText         L 57       T 6        W 165      H 18       Tab 1    Vis True   ''

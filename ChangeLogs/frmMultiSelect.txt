@@ -1,0 +1,21 @@
+frmMultiSelect - Change Log
+
+Every entry in full, newest first. The module's header keeps the newest
+10, shortened to what changed; the reasons and the detail are here.
+Kept by scripts/vbu.py in the VBA-Utilities repo: a backup adds each new
+entry as the header words it, and it can be expanded here afterwards.
+
+v2.0 - 27-01-02
+    * Rebuilt as a picker for any Office application: Display takes the
+      options and the current values and returns the ticked items. The
+      double-click and the writing to a cell moved to XlMultiSelect;
+      SetRngOptions, Sh and Seperator are gone.
+    * Modal, with a Cancel button.
+    * Search box; ticks are kept while their items are hidden.
+    * A current value missing from the options is kept (was: lost on OK).
+    * * and ? in a value match only themselves (was: as wildcards), and
+      a number matches the same number.
+    * Errors go to the log through LogIt.
+
+v1.0 - 26-10-20
+    * Original version, from Modules.xlsb; house documentation added
